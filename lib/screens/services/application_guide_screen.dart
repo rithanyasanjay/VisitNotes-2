@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/government_service.dart';
 import '../../routes/app_routes.dart';
@@ -110,7 +111,7 @@ class _ApplicationGuideScreenState extends State<ApplicationGuideScreen> {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Application Guide'),
+            title: Text(context.l10n.applicationGuideTitle),
             actions: [
               if (completedCount > 0)
                 Padding(
@@ -146,7 +147,7 @@ class _ApplicationGuideScreenState extends State<ApplicationGuideScreen> {
                     child: OutlinedButton.icon(
                       onPressed: isFirst ? null : _goPrevious,
                       icon: const Icon(Icons.arrow_back_rounded, size: 19),
-                      label: const Text('Previous'),
+                      label: Text(context.l10n.previous),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -171,7 +172,9 @@ class _ApplicationGuideScreenState extends State<ApplicationGuideScreen> {
                             : Icons.arrow_forward_rounded,
                         size: 19,
                       ),
-                      label: Text(isLast ? 'Start Note' : 'Next'),
+                      label: Text(
+                        isLast ? context.l10n.startNote : context.l10n.next,
+                      ),
                     ),
                   ),
                 ],
@@ -401,7 +404,7 @@ class _ApplicationGuideScreenState extends State<ApplicationGuideScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'All steps completed!',
+                              context.l10n.allStepsCompleted,
                               style: textTheme.titleSmall?.copyWith(
                                 color: isDark
                                     ? AppColors.tealBright
@@ -574,7 +577,7 @@ class _ApplicationGuideScreenState extends State<ApplicationGuideScreen> {
                                     Icons.check_circle_rounded,
                                     color: AppColors.tealPrimary,
                                   ),
-                                  label: const Text('Completed — Tap to Undo'),
+                                  label: Text(context.l10n.completedUndo),
                                 )
                               : FilledButton.icon(
                                   onPressed: () => widget.guideProgress
@@ -588,7 +591,7 @@ class _ApplicationGuideScreenState extends State<ApplicationGuideScreen> {
                                         : AppColors.pureWhite,
                                   ),
                                   icon: const Icon(Icons.check_rounded),
-                                  label: const Text('Mark Step Completed'),
+                                  label: Text(context.l10n.markStepCompleted),
                                 ),
                         ),
                       ],
@@ -598,7 +601,7 @@ class _ApplicationGuideScreenState extends State<ApplicationGuideScreen> {
               const SizedBox(height: AppSpacing.lg),
 
               // Visual Vertical Timeline Overview
-              Text('Full Step Timeline', style: textTheme.titleLarge),
+              Text(context.l10n.fullStepTimeline, style: textTheme.titleLarge),
               const SizedBox(height: 4),
               Text(
                 'Tap any step to jump directly to its instructions',

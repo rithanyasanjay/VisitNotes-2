@@ -84,10 +84,6 @@ class AuthService extends ChangeNotifier {
   static const List<AppLanguageOption> supportedLanguages = [
     AppLanguageOption(name: 'English', nativeName: 'English', code: 'en'),
     AppLanguageOption(name: 'Tamil', nativeName: 'தமிழ்', code: 'ta'),
-    AppLanguageOption(name: 'Hindi', nativeName: 'हिन्दी', code: 'hi'),
-    AppLanguageOption(name: 'Telugu', nativeName: 'తెలుగు', code: 'te'),
-    AppLanguageOption(name: 'Malayalam', nativeName: 'മലയാളം', code: 'ml'),
-    AppLanguageOption(name: 'Kannada', nativeName: 'ಕನ್ನಡ', code: 'kn'),
   ];
 
   final List<_StoredAccount> _accounts = [];

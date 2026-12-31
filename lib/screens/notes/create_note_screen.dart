@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/government_service.dart';
 import '../../models/visit_note.dart';
@@ -241,7 +242,11 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? 'Edit Visit Note' : 'New Visit Note'),
+        title: Text(
+          _isEditing
+              ? context.l10n.editVisitNoteTitle
+              : context.l10n.newVisitNoteTitle,
+        ),
         actions: [
           if (_isEditing)
             Padding(
@@ -269,14 +274,14 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
           children: [
             _FormSectionCard(
               icon: Icons.edit_note_rounded,
-              title: 'Office Visit Details',
+              title: context.l10n.officeVisitDetails,
               children: [
                 TextFormField(
                   controller: _titleController,
-                  decoration: const InputDecoration(
-                    labelText: 'Visit Title',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.visitTitleLabel,
                     hintText: 'e.g., Aadhaar Address Update',
-                    prefixIcon: Icon(Icons.title_rounded),
+                    prefixIcon: const Icon(Icons.title_rounded),
                   ),
                   textInputAction: TextInputAction.next,
                   validator: (value) => (value == null || value.trim().isEmpty)
@@ -286,10 +291,10 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   controller: _clientController,
-                  decoration: const InputDecoration(
-                    labelText: 'Department / Office Name',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.deptOfficeLabel,
                     hintText: 'e.g., Aadhaar Seva Kendra',
-                    prefixIcon: Icon(Icons.account_balance_rounded),
+                    prefixIcon: const Icon(Icons.account_balance_rounded),
                   ),
                   textInputAction: TextInputAction.next,
                   validator: (value) => (value == null || value.trim().isEmpty)
@@ -299,10 +304,10 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   controller: _locationController,
-                  decoration: const InputDecoration(
-                    labelText: 'Office Address / Counter',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.officeCounterLabel,
                     hintText: 'e.g., Ground Floor, Counter 1',
-                    prefixIcon: Icon(Icons.location_on_rounded),
+                    prefixIcon: const Icon(Icons.location_on_rounded),
                   ),
                   textInputAction: TextInputAction.next,
                   validator: (value) => (value == null || value.trim().isEmpty)
@@ -314,7 +319,7 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
             const SizedBox(height: AppSpacing.md),
             _FormSectionCard(
               icon: Icons.tune_rounded,
-              title: 'Visit Date & Status',
+              title: context.l10n.visitDateAndStatus,
               children: [
                 Material(
                   color: isDark
@@ -352,7 +357,7 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Office Visit Date',
+                                  context.l10n.officeVisitDate,
                                   style: textTheme.labelSmall,
                                 ),
                                 const SizedBox(height: 2),
@@ -378,15 +383,15 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
                 const SizedBox(height: AppSpacing.md),
                 DropdownButtonFormField<String>(
                   initialValue: _selectedCategory,
-                  decoration: const InputDecoration(
-                    labelText: 'Service Category',
-                    prefixIcon: Icon(Icons.label_rounded),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.serviceCategoryLabel,
+                    prefixIcon: const Icon(Icons.label_rounded),
                   ),
                   items: _categories
                       .map(
                         (category) => DropdownMenuItem(
                           value: category,
-                          child: Text(category),
+                          child: Text(context.l10n.categoryName(category)),
                         ),
                       )
                       .toList(),
@@ -399,15 +404,15 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
                 const SizedBox(height: AppSpacing.md),
                 DropdownButtonFormField<VisitStatus>(
                   initialValue: _selectedStatus,
-                  decoration: const InputDecoration(
-                    labelText: 'Visit Status',
-                    prefixIcon: Icon(Icons.flag_rounded),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.visitStatusLabel,
+                    prefixIcon: const Icon(Icons.flag_rounded),
                   ),
                   items: VisitStatus.values
                       .map(
                         (status) => DropdownMenuItem(
                           value: status,
-                          child: Text(status.label),
+                          child: Text(context.l10n.statusLabel(status.name)),
                         ),
                       )
                       .toList(),
@@ -422,13 +427,13 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
             const SizedBox(height: AppSpacing.md),
             _FormSectionCard(
               icon: Icons.assignment_rounded,
-              title: 'Purpose of Visit',
+              title: context.l10n.purposeOfVisit,
               children: [
                 TextFormField(
                   controller: _purposeController,
                   maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'Purpose',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.purposeLabel,
                     hintText:
                         'Describe why you are visiting this office (e.g., address update, renewal, verification)...',
                     alignLabelWithHint: true,
@@ -442,7 +447,7 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
             const SizedBox(height: AppSpacing.md),
             _FormSectionCard(
               icon: Icons.checklist_rounded,
-              title: 'Required Documents',
+              title: context.l10n.requiredDocuments,
               trailing: Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
@@ -554,7 +559,7 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
             const SizedBox(height: AppSpacing.md),
             _FormSectionCard(
               icon: Icons.sticky_note_2_rounded,
-              title: 'Additional Notes',
+              title: context.l10n.additionalNotes,
               children: [
                 TextFormField(
                   controller: _additionalNotesController,
@@ -578,7 +583,11 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
                     isDark ? AppColors.navyDeep : AppColors.pureWhite,
               ),
               icon: const Icon(Icons.save_rounded),
-              label: Text(_isEditing ? 'Update Visit Note' : 'Save Visit Note'),
+              label: Text(
+                _isEditing
+                    ? context.l10n.updateVisitNote
+                    : context.l10n.saveVisitNote,
+              ),
             ),
             if (_isEditing) ...[
               const SizedBox(height: 10),
@@ -591,7 +600,7 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
                 ),
                 onPressed: _confirmDelete,
                 icon: const Icon(Icons.delete_outline_rounded, size: 19),
-                label: const Text('Delete Visit Note'),
+                label: Text(context.l10n.deleteVisitNote),
               ),
             ],
           ],

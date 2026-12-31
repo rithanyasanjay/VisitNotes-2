@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/form_validators.dart';
 import '../../routes/app_routes.dart';
 import '../../services/auth_service.dart';
 import '../../services/document_checklist_service.dart';
 import '../../services/visit_notes_service.dart';
+import '../../widgets/language_switcher.dart';
 import '../../widgets/profile_avatar.dart';
 import '../../widgets/section_header.dart';
 import '../auth/auth_widgets.dart';
@@ -160,136 +162,7 @@ class ProfileScreen extends StatelessWidget {
   }
 
   void _showLanguageSheet(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) {
-        final isDark = Theme.of(sheetContext).brightness == Brightness.dark;
-        final colorScheme = Theme.of(sheetContext).colorScheme;
-        final textTheme = Theme.of(sheetContext).textTheme;
-        final currentLang = authService.selectedLanguage;
-
-        return Container(
-          decoration: BoxDecoration(
-            color: colorScheme.surface,
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(AppRadii.xl),
-            ),
-          ),
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                12,
-                AppSpacing.lg,
-                AppSpacing.lg,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 44,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? AppColors.darkBorder
-                            : AppColors.borderLight,
-                        borderRadius: BorderRadius.circular(AppRadii.pill),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md + 4),
-                  Text('Language Settings', style: textTheme.titleLarge),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Choose your preferred display language',
-                    style: textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  for (final lang in AuthService.supportedLanguages) ...[
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Material(
-                        color: lang.name == currentLang
-                            ? (isDark
-                                ? AppColors.tealBright.withValues(alpha: 0.16)
-                                : AppColors.tealSoft)
-                            : (isDark
-                                ? AppColors.darkSurfaceHigh
-                                : AppColors.offWhiteCanvas),
-                        borderRadius: BorderRadius.circular(AppRadii.md),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(AppRadii.md),
-                          onTap: () {
-                            authService.setLanguage(lang.name);
-                            Navigator.of(sheetContext).pop();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Language updated to ${lang.name}.',
-                                ),
-                              ),
-                            );
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 12,
-                            ),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(AppRadii.md),
-                              border: Border.all(
-                                color: lang.name == currentLang
-                                    ? AppColors.tealPrimary
-                                    : (isDark
-                                        ? AppColors.darkBorder
-                                        : AppColors.borderLight),
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        lang.nativeName,
-                                        style: textTheme.titleSmall,
-                                      ),
-                                      Text(
-                                        lang.name,
-                                        style: textTheme.bodySmall,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Icon(
-                                  lang.name == currentLang
-                                      ? Icons.check_circle_rounded
-                                      : Icons.circle_outlined,
-                                  color: lang.name == currentLang
-                                      ? AppColors.tealPrimary
-                                      : colorScheme.onSurfaceVariant,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
+    showLanguagePickerSheet(context);
   }
 
   void _confirmLogout(BuildContext context) {
@@ -340,13 +213,15 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final appLang = context.lang.language;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Profile'),
+        title: Text(l10n.myProfile),
         actions: [
           ListenableBuilder(
             listenable: authService,
@@ -387,7 +262,6 @@ class ProfileScreen extends StatelessWidget {
         ]),
         builder: (context, _) {
           final user = authService.currentUser;
-          final langOption = authService.selectedLanguageOption;
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(
@@ -433,7 +307,7 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: AppSpacing.md),
                           Text(
-                            user?.fullName ?? 'Guest Visitor',
+                            user?.fullName ?? l10n.guestVisitor,
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               color: AppColors.pureWhite,
@@ -469,18 +343,18 @@ class ProfileScreen extends StatelessWidget {
                             children: [
                               _ProfileMiniStat(
                                 value: '${notesService.totalCount}',
-                                label: 'Visit Notes',
+                                label: l10n.statNotes,
                               ),
                               const SizedBox(width: 10),
                               _ProfileMiniStat(
                                 value:
                                     '${checklistService.totalCollectedDocuments}',
-                                label: 'Docs Ready',
+                                label: l10n.collected,
                               ),
                               const SizedBox(width: 10),
                               _ProfileMiniStat(
-                                value: langOption.code.toUpperCase(),
-                                label: 'Language',
+                                value: appLang.shortLabel,
+                                label: l10n.appLanguage,
                               ),
                             ],
                           ),
@@ -526,7 +400,7 @@ class ProfileScreen extends StatelessWidget {
                                 onPressed: () => Navigator.of(context)
                                     .pushNamed(AppRoutes.login),
                                 icon: const Icon(Icons.login_rounded, size: 18),
-                                label: const Text('Sign In'),
+                                label: Text(l10n.signIn),
                               ),
                             ),
                             const SizedBox(width: 10),
@@ -538,7 +412,7 @@ class ProfileScreen extends StatelessWidget {
                                   Icons.person_add_alt_1_rounded,
                                   size: 18,
                                 ),
-                                label: const Text('Register'),
+                                label: Text(l10n.register),
                               ),
                             ),
                           ],
@@ -551,8 +425,8 @@ class ProfileScreen extends StatelessWidget {
               ] else ...[
                 // Personal Details Card
                 SectionHeader(
-                  title: 'Personal Information',
-                  actionLabel: 'Edit',
+                  title: l10n.personalInformation,
+                  actionLabel: l10n.edit,
                   onAction: () => _showEditProfileSheet(context, user),
                 ),
                 const SizedBox(height: AppSpacing.sm + 4),
@@ -572,7 +446,7 @@ class ProfileScreen extends StatelessWidget {
                       children: [
                         _ProfileInfoRow(
                           icon: Icons.badge_rounded,
-                          label: 'Full Name',
+                          label: l10n.fullName,
                           value: user.fullName,
                         ),
                         const Padding(
@@ -581,7 +455,7 @@ class ProfileScreen extends StatelessWidget {
                         ),
                         _ProfileInfoRow(
                           icon: Icons.email_rounded,
-                          label: 'Email Address',
+                          label: l10n.emailAddress,
                           value: user.email,
                         ),
                         const Padding(
@@ -590,7 +464,7 @@ class ProfileScreen extends StatelessWidget {
                         ),
                         _ProfileInfoRow(
                           icon: Icons.phone_android_rounded,
-                          label: 'Mobile Number',
+                          label: l10n.mobileNumber,
                           value: '+91 ${user.mobileNumber}',
                         ),
                       ],
@@ -608,13 +482,13 @@ class ProfileScreen extends StatelessWidget {
                         isDark ? AppColors.navyDeep : AppColors.pureWhite,
                   ),
                   icon: const Icon(Icons.edit_rounded, size: 19),
-                  label: const Text('Edit Profile'),
+                  label: Text(l10n.editProfile),
                 ),
                 const SizedBox(height: AppSpacing.lg),
               ],
 
               // Language Settings Card (works for both signed-in and guest)
-              const SectionHeader(title: 'Language Settings'),
+              SectionHeader(title: l10n.languageSettings),
               const SizedBox(height: AppSpacing.sm + 4),
               DecoratedBox(
                 decoration: BoxDecoration(
@@ -650,9 +524,9 @@ class ProfileScreen extends StatelessWidget {
                             isDark ? AppColors.tealBright : AppColors.tealDark,
                       ),
                     ),
-                    title: Text('App Language', style: textTheme.titleSmall),
+                    title: Text(l10n.appLanguage, style: textTheme.titleSmall),
                     subtitle: Text(
-                      '${langOption.nativeName} (${langOption.name})',
+                      '${appLang.nativeName} (${appLang.englishName})',
                       style: textTheme.bodySmall,
                     ),
                     trailing: Row(
@@ -670,7 +544,7 @@ class ProfileScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(AppRadii.pill),
                           ),
                           child: Text(
-                            'Change',
+                            l10n.change,
                             style: textTheme.labelSmall?.copyWith(
                               color: isDark
                                   ? AppColors.tealBright
@@ -700,7 +574,7 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   ),
                   icon: const Icon(Icons.logout_rounded, size: 19),
-                  label: const Text('Log Out'),
+                  label: Text(l10n.logOut),
                 ),
               ],
             ],

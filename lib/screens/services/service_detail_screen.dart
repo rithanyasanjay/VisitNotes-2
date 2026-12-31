@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/government_service.dart';
 import '../../routes/app_routes.dart';
@@ -106,7 +107,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
 
         return Scaffold(
       appBar: AppBar(
-        title: Text(service.categoryLabel),
+        title: Text(context.l10n.categoryName(service.categoryLabel)),
         actions: [
           IconButton(
             tooltip: isFavorite
@@ -197,7 +198,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
               FilledButton.icon(
                 onPressed: _startVisitNote,
                 icon: const Icon(Icons.edit_note_rounded, size: 20),
-                label: const Text('Start Visit Note'),
+                label: Text(context.l10n.startVisitNote),
               ),
             ],
           ),
@@ -312,7 +313,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           // 1. Service Description
           _DetailSectionCard(
             icon: Icons.info_outline_rounded,
-            title: 'Service Description',
+            title: context.l10n.serviceDescription,
             child: Text(
               service.description,
               style: textTheme.bodyLarge?.copyWith(
@@ -326,7 +327,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           // 2. Eligibility
           _DetailSectionCard(
             icon: Icons.verified_user_rounded,
-            title: 'Eligibility',
+            title: context.l10n.eligibility,
             child: Column(
               children: [
                 for (int i = 0; i < service.eligibility.length; i++) ...[
@@ -371,7 +372,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           // 3. Required Documents (Interactive Checklist)
           _DetailSectionCard(
             icon: Icons.checklist_rounded,
-            title: 'Required Documents',
+            title: context.l10n.requiredDocuments,
             trailing: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
@@ -474,8 +475,8 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     icon: const Icon(Icons.fact_check_rounded, size: 19),
                     label: Text(
                       readyDocs > 0 && readyDocs < totalDocs
-                          ? 'Continue Document Checklist ($percent%)'
-                          : 'Open Document Checklist',
+                          ? '${context.l10n.openDocumentChecklist} ($percent%)'
+                          : context.l10n.openDocumentChecklist,
                     ),
                   ),
                 ),
@@ -493,7 +494,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
               final totalSteps = service.applicationSteps.length;
               return _DetailSectionCard(
                 icon: Icons.format_list_numbered_rounded,
-                title: 'Application Process',
+                title: context.l10n.applicationProcess,
                 trailing: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -609,8 +610,8 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                         icon: const Icon(Icons.alt_route_rounded, size: 19),
                         label: Text(
                           completedCount > 0 && completedCount < totalSteps
-                              ? 'Continue Step-by-Step Guide'
-                              : 'Open Step-by-Step Guide',
+                              ? context.l10n.continueStepGuide
+                              : context.l10n.openStepGuide,
                         ),
                       ),
                     ),
@@ -624,7 +625,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           // 5. Fees Card
           _DetailSectionCard(
             icon: Icons.payments_rounded,
-            title: 'Fees & Charges',
+            title: context.l10n.feesAndCharges,
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.all(14),
@@ -665,7 +666,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           // 6. Official Website Card
           _DetailSectionCard(
             icon: Icons.public_rounded,
-            title: 'Official Website',
+            title: context.l10n.officialWebsite,
             child: Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
@@ -702,7 +703,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Official Government Portal',
+                          context.l10n.officialGovPortal,
                           style: textTheme.labelSmall,
                         ),
                         const SizedBox(height: 2),
@@ -728,7 +729,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                     ),
                     icon: const Icon(Icons.copy_rounded, size: 16),
-                    label: const Text('Copy'),
+                    label: Text(context.l10n.copy),
                   ),
                 ],
               ),
@@ -742,7 +743,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
               final office = GovernmentOfficesData.forService(service);
               return _DetailSectionCard(
                 icon: Icons.account_balance_rounded,
-                title: 'Government Office & Directions',
+                title: context.l10n.govOfficeDirections,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -794,7 +795,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                           arguments: office,
                         ),
                         icon: const Icon(Icons.business_rounded, size: 18),
-                        label: const Text('View Full Office Information'),
+                        label: Text(context.l10n.viewFullOfficeInfo),
                       ),
                     ),
                   ],

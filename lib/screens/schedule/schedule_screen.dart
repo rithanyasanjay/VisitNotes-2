@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/visit_appointment.dart';
 import '../../routes/app_routes.dart';
@@ -234,7 +235,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Visit Schedule'),
+        title: Text(context.l10n.visitScheduleTitle),
         actions: [
           ListenableBuilder(
             listenable: widget.appointmentsService,
@@ -359,16 +360,16 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Text(
-                                      'Manage Office Visits',
-                                      style: TextStyle(
+                                    Text(
+                                      context.l10n.manageOfficeVisits,
+                                      style: const TextStyle(
                                         color: AppColors.pureWhite,
                                         fontSize: 18,
                                         fontWeight: FontWeight.w800,
                                       ),
                                     ),
                                     Text(
-                                      'Set date, time & reminder alerts',
+                                      context.l10n.scheduleBannerSub,
                                       style: TextStyle(
                                         color: AppColors.pureWhite
                                             .withValues(alpha: 0.84),
@@ -385,17 +386,17 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                             children: [
                               _BannerStat(
                                 value: '${upcoming.length}',
-                                label: 'Upcoming',
+                                label: context.l10n.upcoming,
                               ),
                               const SizedBox(width: 10),
                               _BannerStat(
                                 value: '${completed.length}',
-                                label: 'Completed',
+                                label: context.l10n.completed,
                               ),
                               const SizedBox(width: 10),
                               _BannerStat(
                                 value: '$alerts',
-                                label: 'Alerts',
+                                label: context.l10n.alerts,
                               ),
                             ],
                           ),
@@ -422,7 +423,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                   children: [
                     Expanded(
                       child: _SegmentButton(
-                        label: 'Upcoming (${upcoming.length})',
+                        label: '${context.l10n.upcoming} (${upcoming.length})',
                         selected: !_showCompleted,
                         onTap: () => setState(() => _showCompleted = false),
                       ),
@@ -430,7 +431,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                     const SizedBox(width: 4),
                     Expanded(
                       child: _SegmentButton(
-                        label: 'Completed (${completed.length})',
+                        label:
+                            '${context.l10n.completed} (${completed.length})',
                         selected: _showCompleted,
                         onTap: () => setState(() => _showCompleted = true),
                       ),
@@ -455,12 +457,13 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                         ? Icons.task_alt_rounded
                         : Icons.event_available_rounded,
                     title: _showCompleted
-                        ? 'No completed visits yet'
-                        : 'No upcoming appointments',
+                        ? context.l10n.noCompletedVisits
+                        : context.l10n.noUpcomingAppointments,
                     message: _showCompleted
                         ? 'Mark an upcoming visit as completed to view it here.'
                         : 'Schedule your next government office visit with a reminder.',
-                    actionLabel: _showCompleted ? null : 'Schedule Visit',
+                    actionLabel:
+                        _showCompleted ? null : context.l10n.scheduleVisitTitle,
                     onAction: _showCompleted ? null : widget.onNewAppointment,
                   ),
                 )
@@ -819,7 +822,9 @@ class _AppointmentCard extends StatelessWidget {
                     size: 18,
                   ),
                   label: Text(
-                    appointment.isCompleted ? 'Reopen' : 'Complete',
+                    appointment.isCompleted
+                        ? context.l10n.reopen
+                        : context.l10n.complete,
                   ),
                 ),
                 const Spacer(),

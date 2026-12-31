@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/government_office.dart';
 import '../../routes/app_routes.dart';
@@ -44,7 +45,7 @@ class _OfficesDirectoryScreenState extends State<OfficesDirectoryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Government Offices'),
+        title: Text(context.l10n.govOfficesTitle),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.md),
@@ -86,7 +87,7 @@ class _OfficesDirectoryScreenState extends State<OfficesDirectoryScreen> {
                   controller: _searchController,
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
-                    hintText: 'Search department, office, or address...',
+                    hintText: context.l10n.searchOfficesHint,
                     prefixIcon: const Icon(Icons.search_rounded),
                     suffixIcon: _searchController.text.isEmpty
                         ? null
@@ -107,7 +108,7 @@ class _OfficesDirectoryScreenState extends State<OfficesDirectoryScreen> {
                     scrollDirection: Axis.horizontal,
                     children: [
                       FilterChip(
-                        label: const Text('All'),
+                        label: Text(context.l10n.all),
                         selected: _selectedCategoryId == null,
                         showCheckmark: false,
                         onSelected: (_) =>
@@ -117,7 +118,7 @@ class _OfficesDirectoryScreenState extends State<OfficesDirectoryScreen> {
                       for (final category
                           in GovernmentServicesData.categories) ...[
                         FilterChip(
-                          label: Text(category.name),
+                          label: Text(context.l10n.categoryName(category.name)),
                           selected: _selectedCategoryId == category.id,
                           showCheckmark: false,
                           onSelected: (selected) {
@@ -307,7 +308,7 @@ class _OfficeDirectoryCard extends StatelessWidget {
                             minimumSize: const Size(0, 42),
                           ),
                           icon: const Icon(Icons.info_outline_rounded, size: 17),
-                          label: const Text('Office Details'),
+                          label: Text(context.l10n.officeDetails),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -324,7 +325,7 @@ class _OfficeDirectoryCard extends StatelessWidget {
                             minimumSize: const Size(0, 42),
                           ),
                           icon: const Icon(Icons.directions_rounded, size: 18),
-                          label: const Text('Directions'),
+                          label: Text(context.l10n.directions),
                         ),
                       ),
                     ],

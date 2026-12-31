@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/visit_appointment.dart';
 import '../../services/appointments_service.dart';
@@ -255,7 +256,11 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? 'Edit Appointment' : 'Schedule Visit'),
+        title: Text(
+          _isEditing
+              ? context.l10n.editAppointmentTitle
+              : context.l10n.scheduleVisitTitle,
+        ),
         actions: [
           if (_isEditing)
             Padding(
@@ -283,7 +288,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
           children: [
             _ScheduleSectionCard(
               icon: Icons.event_note_rounded,
-              title: 'Appointment Details',
+              title: context.l10n.appointmentDetails,
               children: [
                 TextFormField(
                   controller: _titleController,
@@ -349,14 +354,14 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
             const SizedBox(height: AppSpacing.md),
             _ScheduleSectionCard(
               icon: Icons.calendar_month_rounded,
-              title: 'Date & Time',
+              title: context.l10n.dateAndTime,
               children: [
                 Row(
                   children: [
                     Expanded(
                       child: _PickerTile(
                         icon: Icons.calendar_today_rounded,
-                        label: 'Visit Date',
+                        label: context.l10n.visitDate,
                         value: _formatDate(_selectedDate),
                         onTap: _pickDate,
                       ),
@@ -365,7 +370,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                     Expanded(
                       child: _PickerTile(
                         icon: Icons.access_time_rounded,
-                        label: 'Visit Time',
+                        label: context.l10n.visitTime,
                         value: _formatTime(_selectedTime),
                         onTap: _pickTime,
                       ),
@@ -377,12 +382,12 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
             const SizedBox(height: AppSpacing.md),
             _ScheduleSectionCard(
               icon: Icons.notifications_active_rounded,
-              title: 'Notification Reminder',
+              title: context.l10n.notificationReminder,
               children: [
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(
-                    'Enable reminder alert',
+                    context.l10n.enableReminderAlert,
                     style: textTheme.titleSmall,
                   ),
                   subtitle: Text(
@@ -451,7 +456,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
             const SizedBox(height: AppSpacing.md),
             _ScheduleSectionCard(
               icon: Icons.assignment_rounded,
-              title: 'Purpose & Notes',
+              title: context.l10n.purposeAndNotes,
               children: [
                 TextFormField(
                   controller: _purposeController,
@@ -502,7 +507,9 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
               ),
               icon: const Icon(Icons.save_rounded),
               label: Text(
-                _isEditing ? 'Update Appointment' : 'Save Appointment',
+                _isEditing
+                    ? context.l10n.updateAppointment
+                    : context.l10n.saveAppointment,
               ),
             ),
             if (_isEditing) ...[
@@ -516,7 +523,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                 ),
                 onPressed: _confirmDelete,
                 icon: const Icon(Icons.delete_outline_rounded, size: 19),
-                label: const Text('Delete Appointment'),
+                label: Text(context.l10n.deleteAppointment),
               ),
             ],
             const SizedBox(height: 8),

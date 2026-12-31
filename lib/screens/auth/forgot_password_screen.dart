@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/form_validators.dart';
 import '../../services/auth_service.dart';
@@ -59,7 +60,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Forgot Password'),
+        title: Text(context.l10n.forgotPasswordTitle),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
@@ -137,7 +138,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         FilledButton.icon(
                           onPressed: () => Navigator.of(context).pop(),
                           icon: const Icon(Icons.arrow_back_rounded, size: 19),
-                          label: const Text('Back to Sign In'),
+                          label: Text(context.l10n.backToSignIn),
                         ),
                         const SizedBox(height: 10),
                         OutlinedButton.icon(
@@ -165,10 +166,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             textInputAction: TextInputAction.done,
                             validator: FormValidators.emailOrMobile,
                             onFieldSubmitted: (_) => _sendResetLink(),
-                            decoration: const InputDecoration(
-                              labelText: 'Email or Mobile Number',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.emailOrMobile,
                               hintText: 'name@example.com or 9876543210',
-                              prefixIcon: Icon(Icons.contact_mail_rounded),
+                              prefixIcon:
+                                  const Icon(Icons.contact_mail_rounded),
                             ),
                           ),
                           const SizedBox(height: AppSpacing.lg),
@@ -183,12 +185,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                   : AppColors.pureWhite,
                             ),
                             icon: const Icon(Icons.send_rounded, size: 19),
-                            label: const Text('Send Reset Link'),
+                            label: Text(context.l10n.sendResetLink),
                           ),
                           const SizedBox(height: 10),
                           TextButton(
                             onPressed: () => Navigator.of(context).pop(),
-                            child: const Text('Back to Sign In'),
+                            child: Text(context.l10n.backToSignIn),
                           ),
                         ],
                       ),

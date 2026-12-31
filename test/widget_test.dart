@@ -529,4 +529,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No notifications yet'), findsOneWidget);
   });
+
+  testWidgets('Language switcher translates menus, buttons & screens EN <-> TA',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const VisitNotesApp());
+
+    // Initially English
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Service Categories'), findsOneWidget);
+    expect(find.text('New Note'), findsOneWidget);
+
+    // Switch to Tamil using the Home hero pill
+    await tester.tap(find.text('தமிழ்').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('முகப்பு'), findsOneWidget);
+    expect(find.text('குறிப்புகள்'), findsAtLeastNWidgets(1));
+    expect(find.text('அட்டவணை'), findsOneWidget);
+    expect(find.text('அமைப்புகள்'), findsOneWidget);
+    expect(find.text('சேவை பிரிவுகள்'), findsOneWidget);
+    expect(find.text('புதிய குறிப்பு'), findsOneWidget);
+
+    // Navigate to Settings in Tamil and switch back to English
+    await tester.tap(find.text('அமைப்புகள்'));
+    await tester.pumpAndSettle();
+    expect(find.text('அமைப்புகள்'), findsAtLeastNWidgets(2));
+
+    await tester.tap(find.text('EN').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Settings'), findsAtLeastNWidgets(2));
+  });
 }

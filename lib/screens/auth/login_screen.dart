@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/form_validators.dart';
 import '../../routes/app_routes.dart';
@@ -72,7 +73,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Sign In'),
+        title: Text(context.l10n.signIn),
       ),
       body: Form(
         key: _formKey,
@@ -115,16 +116,16 @@ class _LoginScreenState extends State<LoginScreen> {
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       validator: FormValidators.emailOrMobile,
-                      decoration: const InputDecoration(
-                        labelText: 'Email or Mobile Number',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.emailOrMobile,
                         hintText: 'name@example.com or 9876543210',
-                        prefixIcon: Icon(Icons.person_rounded),
+                        prefixIcon: const Icon(Icons.person_rounded),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     AuthPasswordField(
                       controller: _passwordController,
-                      labelText: 'Password',
+                      labelText: context.l10n.password,
                       hintText: 'Enter your password',
                       textInputAction: TextInputAction.done,
                       validator: (value) =>
@@ -143,7 +144,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         Expanded(
                           child: Text(
-                            'Remember me',
+                            context.l10n.rememberMe,
                             style: textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurface,
                               fontWeight: FontWeight.w600,
@@ -155,7 +156,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           style: TextButton.styleFrom(
                             padding: const EdgeInsets.symmetric(horizontal: 6),
                           ),
-                          child: const Text('Forgot Password?'),
+                          child: Text(context.l10n.forgotPassword),
                         ),
                       ],
                     ),
@@ -163,7 +164,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     FilledButton.icon(
                       onPressed: _submit,
                       icon: const Icon(Icons.login_rounded, size: 20),
-                      label: const Text('Sign In'),
+                      label: Text(context.l10n.signIn),
                     ),
                   ],
                 ),
@@ -181,7 +182,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 TextButton(
                   onPressed: _openRegister,
-                  child: const Text('Create Account'),
+                  child: Text(context.l10n.createAccount),
                 ),
               ],
             ),

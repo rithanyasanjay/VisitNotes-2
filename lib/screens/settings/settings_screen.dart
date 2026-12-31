@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../routes/app_routes.dart';
 import '../../services/auth_service.dart';
@@ -9,6 +10,7 @@ import '../../services/favorites_service.dart';
 import '../../services/notifications_service.dart';
 import '../../services/visit_notes_service.dart';
 import '../../widgets/app_logo.dart';
+import '../../widgets/language_switcher.dart';
 import '../../widgets/profile_avatar.dart';
 import '../../widgets/section_header.dart';
 
@@ -41,13 +43,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final appLang = context.lang.language;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Settings'),
+        title: Text(l10n.navSettings),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: AppSpacing.md),
+            child: Center(child: LanguageSwitcherPill()),
+          ),
+        ],
       ),
       body: ListenableBuilder(
         listenable: Listenable.merge([
@@ -109,7 +119,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              const SectionHeader(title: 'Account'),
+              SectionHeader(title: l10n.account),
               const SizedBox(height: AppSpacing.sm + 4),
               DecoratedBox(
                 decoration: BoxDecoration(
@@ -257,12 +267,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 TextButton(
                                   onPressed: () => Navigator.of(context)
                                       .pushNamed(AppRoutes.profile),
-                                  child: const Text('Open Profile'),
+                                  child: Text(l10n.openProfile),
                                 ),
                                 TextButton(
                                   onPressed: () => Navigator.of(context)
                                       .pushNamed(AppRoutes.forgotPassword),
-                                  child: const Text('Forgot Password?'),
+                                  child: Text(l10n.forgotPassword),
                                 ),
                               ],
                             ),
@@ -271,7 +281,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              const SectionHeader(title: 'Preferences'),
+              SectionHeader(title: l10n.preferences),
               const SizedBox(height: AppSpacing.sm + 4),
               DecoratedBox(
                 decoration: BoxDecoration(
@@ -287,6 +297,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   borderRadius: BorderRadius.circular(AppRadii.lg),
                   child: Column(
                     children: [
+                      ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: 6,
+                        ),
+                        onTap: () => showLanguagePickerSheet(context),
+                        leading: _IconBadge(
+                          icon: Icons.language_rounded,
+                          color: isDark
+                              ? AppColors.tealBright
+                              : AppColors.tealPrimary,
+                          isDark: isDark,
+                        ),
+                        title: Text(
+                          l10n.appLanguage,
+                          style: textTheme.titleSmall,
+                        ),
+                        subtitle: Text(
+                          '${appLang.nativeName} (${appLang.englishName})',
+                          style: textTheme.bodySmall,
+                        ),
+                        trailing: const LanguageSwitcherPill(),
+                      ),
+                      const Divider(),
                       SwitchListTile(
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.md,
@@ -300,11 +334,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           isDark: isDark,
                         ),
                         title: Text(
-                          'Dark Mode',
+                          l10n.darkMode,
                           style: textTheme.titleSmall,
                         ),
                         subtitle: Text(
-                          'Navy, white & teal light theme is default',
+                          l10n.darkModeSub,
                           style: textTheme.bodySmall,
                         ),
                         value: widget.isDarkMode,
@@ -324,11 +358,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           isDark: isDark,
                         ),
                         title: Text(
-                          'Follow-up Reminders',
+                          l10n.followUpReminders,
                           style: textTheme.titleSmall,
                         ),
                         subtitle: Text(
-                          'Highlight pending action items',
+                          l10n.followUpRemindersSub,
                           style: textTheme.bodySmall,
                         ),
                         value: _followUpReminders,
@@ -341,7 +375,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              const SectionHeader(title: 'Workspace Summary'),
+              SectionHeader(title: l10n.workspaceSummary),
               const SizedBox(height: AppSpacing.sm + 4),
               DecoratedBox(
                 decoration: BoxDecoration(
@@ -368,7 +402,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         isDark: isDark,
                       ),
                       title: Text(
-                        'Saved Visit Notes',
+                        l10n.savedVisitNotes,
                         style: textTheme.titleSmall,
                       ),
                       trailing: Container(
@@ -408,7 +442,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         isDark: isDark,
                       ),
                       title: Text(
-                        'Notification Centre',
+                        l10n.notificationCentreTitle,
                         style: textTheme.titleSmall,
                       ),
                       subtitle: Text(
@@ -450,7 +484,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         isDark: isDark,
                       ),
                       title: Text(
-                        'Saved Services',
+                        l10n.savedServicesTitle,
                         style: textTheme.titleSmall,
                       ),
                       subtitle: Text(
@@ -490,7 +524,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         isDark: isDark,
                       ),
                       title: Text(
-                        'Documents Collected',
+                        l10n.documentsCollected,
                         style: textTheme.titleSmall,
                       ),
                       subtitle: Text(
@@ -531,9 +565,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             : AppColors.tealPrimary,
                         isDark: isDark,
                       ),
-                      title: Text('Storage Mode', style: textTheme.titleSmall),
+                      title: Text(l10n.storageMode, style: textTheme.titleSmall),
                       subtitle: Text(
-                        'Notes, checklists & favourites saved via SharedPreferences',
+                        l10n.storageModeSub,
                         style: textTheme.bodySmall,
                       ),
                     ),
@@ -550,7 +584,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             : AppColors.navyPrimary,
                         isDark: isDark,
                       ),
-                      title: Text('Package ID', style: textTheme.titleSmall),
+                      title: Text(l10n.packageId, style: textTheme.titleSmall),
                       subtitle: Text(
                         AppConstants.packageId,
                         style: textTheme.bodySmall,

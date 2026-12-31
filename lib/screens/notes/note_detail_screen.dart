@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/visit_note.dart';
 import '../../routes/app_routes.dart';
@@ -97,7 +98,7 @@ class NoteDetailScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Visit Details'),
+            title: Text(context.l10n.visitDetailsTitle),
             actions: [
               IconButton(
                 tooltip: 'Edit note',
@@ -218,7 +219,7 @@ class NoteDetailScreen extends StatelessWidget {
                     children: [
                       _MetaTile(
                         icon: Icons.calendar_today_rounded,
-                        label: 'Office Visit Date',
+                        label: context.l10n.officeVisitDate,
                         value: note.formattedDate,
                       ),
                       const Padding(
@@ -227,7 +228,7 @@ class NoteDetailScreen extends StatelessWidget {
                       ),
                       _MetaTile(
                         icon: Icons.account_balance_rounded,
-                        label: 'Department / Office',
+                        label: context.l10n.deptOfficeLabel,
                         value: note.clientName,
                       ),
                       const Padding(
@@ -236,7 +237,7 @@ class NoteDetailScreen extends StatelessWidget {
                       ),
                       _MetaTile(
                         icon: Icons.location_on_rounded,
-                        label: 'Office Address / Counter',
+                        label: context.l10n.officeCounterLabel,
                         value: note.location,
                       ),
                     ],
@@ -270,7 +271,10 @@ class NoteDetailScreen extends StatelessWidget {
                                 : AppColors.tealPrimary,
                           ),
                           const SizedBox(width: 8),
-                          Text('Purpose of Visit', style: textTheme.titleMedium),
+                          Text(
+                            context.l10n.purposeOfVisit,
+                            style: textTheme.titleMedium,
+                          ),
                         ],
                       ),
                       const SizedBox(height: 12),
@@ -314,7 +318,7 @@ class NoteDetailScreen extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              'Required Documents',
+                              context.l10n.requiredDocuments,
                               style: textTheme.titleMedium,
                             ),
                             const Spacer(),
@@ -412,7 +416,7 @@ class NoteDetailScreen extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              'Additional Notes',
+                              context.l10n.additionalNotes,
                               style: textTheme.titleMedium,
                             ),
                           ],
@@ -471,7 +475,9 @@ class NoteDetailScreen extends StatelessWidget {
                       : Icons.check_circle_rounded,
                 ),
                 label: Text(
-                  isCompleted ? 'Reopen Visit Note' : 'Mark as Completed',
+                  isCompleted
+                      ? context.l10n.reopenVisitNote
+                      : context.l10n.markAsCompleted,
                 ),
               ),
               const SizedBox(height: 10),
@@ -481,7 +487,7 @@ class NoteDetailScreen extends StatelessWidget {
                     child: OutlinedButton.icon(
                       onPressed: () => _editNote(context, note),
                       icon: const Icon(Icons.edit_rounded, size: 18),
-                      label: const Text('Edit Note'),
+                      label: Text(context.l10n.editNote),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -496,7 +502,7 @@ class NoteDetailScreen extends StatelessWidget {
                       onPressed: () => _confirmDelete(context, note),
                       icon:
                           const Icon(Icons.delete_outline_rounded, size: 19),
-                      label: const Text('Delete'),
+                      label: Text(context.l10n.delete),
                     ),
                   ),
                 ],

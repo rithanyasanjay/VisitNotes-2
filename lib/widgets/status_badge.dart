@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/localization/app_localizations.dart';
 import '../core/theme/app_colors.dart';
 import '../models/visit_note.dart';
 
@@ -40,7 +41,7 @@ class StatusBadge extends StatelessWidget {
           ),
           const SizedBox(width: 5),
           Text(
-            status.label,
+            context.l10n.statusLabel(status.name),
             style: TextStyle(
               color: palette.foreground,
               fontSize: compact ? 10.5 : 11.5,
@@ -123,7 +124,7 @@ class CategoryPill extends StatelessWidget {
           Icon(iconForCategory(label), size: 13, color: fg),
           const SizedBox(width: 5),
           Text(
-            label,
+            context.l10n.categoryName(label),
             style: TextStyle(
               color: fg,
               fontSize: 11.5,

@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/government_office.dart';
 import '../../routes/app_routes.dart';
@@ -85,7 +86,10 @@ Future<void> showOfficeDirectionsSheet({
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Map Directions', style: textTheme.titleLarge),
+                          Text(
+                            sheetContext.l10n.mapDirectionsTitle,
+                            style: textTheme.titleLarge,
+                          ),
                           Text(
                             office.officeName,
                             maxLines: 1,
@@ -225,7 +229,7 @@ Future<void> showOfficeDirectionsSheet({
                         onPressed: () =>
                             copyText(office.address, 'office address'),
                         icon: const Icon(Icons.copy_rounded, size: 18),
-                        label: const Text('Copy Address'),
+                        label: Text(sheetContext.l10n.copyAddress),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -244,7 +248,7 @@ Future<void> showOfficeDirectionsSheet({
                               : AppColors.pureWhite,
                         ),
                         icon: const Icon(Icons.map_rounded, size: 18),
-                        label: const Text('Copy Map Link'),
+                        label: Text(sheetContext.l10n.copyMapLink),
                       ),
                     ),
                   ],
@@ -292,7 +296,7 @@ class OfficeDetailScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Office Information'),
+        title: Text(context.l10n.officeInfoTitle),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.sm),
@@ -347,7 +351,7 @@ class OfficeDetailScreen extends StatelessWidget {
                     'contact number',
                   ),
                   icon: const Icon(Icons.phone_rounded, size: 18),
-                  label: const Text('Copy Phone'),
+                  label: Text(context.l10n.copyPhone),
                 ),
               ),
               const SizedBox(width: 12),
@@ -365,7 +369,7 @@ class OfficeDetailScreen extends StatelessWidget {
                         isDark ? AppColors.navyDeep : AppColors.pureWhite,
                   ),
                   icon: const Icon(Icons.directions_rounded, size: 19),
-                  label: const Text('Directions'),
+                  label: Text(context.l10n.directions),
                 ),
               ),
             ],
@@ -516,7 +520,7 @@ class OfficeDetailScreen extends StatelessWidget {
           // Office Address Card
           _OfficeSectionCard(
             icon: Icons.location_on_rounded,
-            title: 'Office Address',
+            title: context.l10n.officeAddress,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -547,7 +551,7 @@ class OfficeDetailScreen extends StatelessWidget {
           // Contact Information Card
           _OfficeSectionCard(
             icon: Icons.call_rounded,
-            title: 'Contact Information',
+            title: context.l10n.contactInfo,
             child: Column(
               children: [
                 _CopyableContactRow(
@@ -596,7 +600,7 @@ class OfficeDetailScreen extends StatelessWidget {
           // Working Hours Card
           _OfficeSectionCard(
             icon: Icons.access_time_filled_rounded,
-            title: 'Working Hours',
+            title: context.l10n.workingHours,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -687,7 +691,7 @@ class OfficeDetailScreen extends StatelessWidget {
 
           // Services Available at this Office
           if (availableServices.isNotEmpty) ...[
-            Text('Services at this Office', style: textTheme.titleLarge),
+            Text(context.l10n.servicesAtOffice, style: textTheme.titleLarge),
             const SizedBox(height: 4),
             Text(
               'Tap any service for eligibility, documents, and guide',

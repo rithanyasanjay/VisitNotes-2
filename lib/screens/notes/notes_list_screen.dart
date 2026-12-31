@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/visit_note.dart';
 import '../../routes/app_routes.dart';
@@ -92,7 +93,7 @@ class _NotesListScreenState extends State<NotesListScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Visit Notes'),
+        title: Text(context.l10n.visitNotesTitle),
         actions: [
           ListenableBuilder(
             listenable: widget.notesService,
@@ -151,7 +152,7 @@ class _NotesListScreenState extends State<NotesListScreen> {
                       controller: _searchController,
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
-                        hintText: 'Search office, purpose, or documents...',
+                        hintText: context.l10n.searchNotesHint,
                         prefixIcon: const Icon(Icons.search_rounded),
                         suffixIcon: _searchController.text.isEmpty
                             ? null
@@ -171,7 +172,7 @@ class _NotesListScreenState extends State<NotesListScreen> {
                         scrollDirection: Axis.horizontal,
                         children: [
                           FilterChip(
-                            label: const Text('All'),
+                            label: Text(context.l10n.all),
                             selected: _selectedStatus == null,
                             showCheckmark: false,
                             onSelected: (_) =>
@@ -180,7 +181,9 @@ class _NotesListScreenState extends State<NotesListScreen> {
                           const SizedBox(width: AppSpacing.sm),
                           for (final status in VisitStatus.values) ...[
                             FilterChip(
-                              label: Text(status.label),
+                              label: Text(
+                                context.l10n.statusLabel(status.name),
+                              ),
                               selected: _selectedStatus == status,
                               showCheckmark: false,
                               onSelected: (selected) {
@@ -202,10 +205,9 @@ class _NotesListScreenState extends State<NotesListScreen> {
                 child: filteredNotes.isEmpty
                     ? EmptyStateView(
                         icon: Icons.search_off_rounded,
-                        title: 'No matching notes',
-                        message:
-                            'Try another search term or add a new visit note.',
-                        actionLabel: 'Create Note',
+                        title: context.l10n.noMatchingNotes,
+                        message: context.l10n.noVisitNotesYetSub,
+                        actionLabel: context.l10n.createNote,
                         onAction: widget.onNewNote,
                       )
                     : ListView.separated(

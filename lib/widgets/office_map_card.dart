@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/localization/app_localizations.dart';
 import '../core/theme/app_colors.dart';
 import '../models/government_office.dart';
 
@@ -213,7 +214,7 @@ class OfficeMapCard extends StatelessWidget {
                         minimumSize: Size(0, compact ? 44 : 48),
                       ),
                       icon: const Icon(Icons.directions_rounded, size: 19),
-                      label: const Text('Get Directions'),
+                      label: Text(context.l10n.getDirections),
                     ),
                   ),
                   if (onCopyAddress != null) ...[
@@ -226,7 +227,7 @@ class OfficeMapCard extends StatelessWidget {
                       ),
                       icon: const Icon(Icons.copy_rounded, size: 17),
                       label: Text(
-                        'Copy',
+                        context.l10n.copy,
                         style: textTheme.labelLarge?.copyWith(
                           color: isDark
                               ? AppColors.tealBright

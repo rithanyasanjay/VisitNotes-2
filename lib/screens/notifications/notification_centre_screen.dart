@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/app_notification.dart';
 import '../../routes/app_routes.dart';
@@ -140,7 +141,7 @@ class _NotificationCentreScreenState extends State<NotificationCentreScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notification Centre'),
+        title: Text(context.l10n.notificationCentreTitle),
         actions: [
           ListenableBuilder(
             listenable: widget.notificationsService,
@@ -173,7 +174,7 @@ class _NotificationCentreScreenState extends State<NotificationCentreScreen> {
                       padding: const EdgeInsets.only(right: AppSpacing.xs),
                       child: TextButton(
                         onPressed: _confirmClearAll,
-                        child: const Text('Clear all'),
+                        child: Text(context.l10n.clearAll),
                       ),
                     ),
                 ],
@@ -260,8 +261,9 @@ class _NotificationCentreScreenState extends State<NotificationCentreScreen> {
                                   children: [
                                     Text(
                                       unreadCount > 0
-                                          ? '$unreadCount unread ${unreadCount == 1 ? 'alert' : 'alerts'}'
-                                          : 'You are all caught up',
+                                          ? context.l10n
+                                              .unreadAlerts(unreadCount)
+                                          : context.l10n.allCaughtUp,
                                       style: const TextStyle(
                                         color: AppColors.pureWhite,
                                         fontSize: 18,
@@ -269,7 +271,7 @@ class _NotificationCentreScreenState extends State<NotificationCentreScreen> {
                                       ),
                                     ),
                                     Text(
-                                      'Visit reminders, office updates & history',
+                                      context.l10n.notificationBannerSub,
                                       style: TextStyle(
                                         color: AppColors.pureWhite
                                             .withValues(alpha: 0.84),
@@ -286,17 +288,17 @@ class _NotificationCentreScreenState extends State<NotificationCentreScreen> {
                             children: [
                               _BannerMetric(
                                 value: '$unreadCount',
-                                label: 'Unread',
+                                label: context.l10n.unread,
                               ),
                               const SizedBox(width: 10),
                               _BannerMetric(
                                 value: '$readCount',
-                                label: 'Read',
+                                label: context.l10n.read,
                               ),
                               const SizedBox(width: 10),
                               _BannerMetric(
                                 value: '$totalCount',
-                                label: 'History',
+                                label: context.l10n.history,
                               ),
                             ],
                           ),
@@ -318,10 +320,14 @@ class _NotificationCentreScreenState extends State<NotificationCentreScreen> {
                       FilterChip(
                         label: Text(
                           option == _NotificationFilter.unread
-                              ? 'Unread ($unreadCount)'
+                              ? '${context.l10n.unread} ($unreadCount)'
                               : option == _NotificationFilter.read
-                                  ? 'Read ($readCount)'
-                                  : option.label,
+                                  ? '${context.l10n.read} ($readCount)'
+                                  : option == _NotificationFilter.all
+                                      ? context.l10n.all
+                                      : option == _NotificationFilter.reminders
+                                          ? context.l10n.reminders
+                                          : context.l10n.updates,
                         ),
                         selected: _filter == option,
                         showCheckmark: false,
@@ -346,10 +352,10 @@ class _NotificationCentreScreenState extends State<NotificationCentreScreen> {
                   ),
                   child: EmptyStateView(
                     icon: Icons.notifications_none_rounded,
-                    title: 'No notifications yet',
+                    title: context.l10n.noNotificationsYet,
                     message:
                         'Your notification history is empty. Reminders and updates will appear here.',
-                    actionLabel: 'Restore Sample Alerts',
+                    actionLabel: context.l10n.restoreSampleAlerts,
                     onAction: () =>
                         widget.notificationsService.restoreDefaults(),
                   ),
@@ -377,7 +383,7 @@ class _NotificationCentreScreenState extends State<NotificationCentreScreen> {
               else
                 for (final entry in groups.entries) ...[
                   SectionHeader(
-                    title: entry.key,
+                    title: context.l10n.historyBucketLabel(entry.key),
                     subtitle:
                         '${entry.value.length} ${entry.value.length == 1 ? 'notification' : 'notifications'}',
                   ),
@@ -593,7 +599,9 @@ class _NotificationCard extends StatelessWidget {
                                         BorderRadius.circular(AppRadii.pill),
                                   ),
                                   child: Text(
-                                    item.type.label,
+                                    context.l10n.notificationTypeLabel(
+                                      item.type.name,
+                                    ),
                                     style: TextStyle(
                                       color: accent,
                                       fontSize: 10.5,
@@ -643,7 +651,7 @@ class _NotificationCard extends StatelessWidget {
                         )
                       else
                         Text(
-                          isUnread ? 'Unread' : 'Read',
+                          isUnread ? context.l10n.unread : context.l10n.read,
                           style: textTheme.labelSmall?.copyWith(
                             color: isUnread
                                 ? (isDark
@@ -665,7 +673,11 @@ class _NotificationCard extends StatelessWidget {
                               : Icons.mark_email_unread_rounded,
                           size: 17,
                         ),
-                        label: Text(isUnread ? 'Mark read' : 'Mark unread'),
+                        label: Text(
+                          isUnread
+                              ? context.l10n.markRead
+                              : context.l10n.markUnread,
+                        ),
                       ),
                       IconButton(
                         tooltip: 'Delete notification',

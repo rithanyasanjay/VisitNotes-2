@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/government_service.dart';
 import '../../routes/app_routes.dart';
@@ -171,7 +172,10 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                       const SizedBox(height: AppSpacing.md + 4),
                       Row(
                         children: [
-                          Text('Filter & Sort', style: textTheme.titleLarge),
+                          Text(
+                            context.l10n.filterAndSort,
+                            style: textTheme.titleLarge,
+                          ),
                           const Spacer(),
                           TextButton(
                             onPressed: () {
@@ -181,12 +185,15 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                                 draftSort = ServiceSortOption.relevance;
                               });
                             },
-                            child: const Text('Reset'),
+                            child: Text(context.l10n.reset),
                           ),
                         ],
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      Text('Estimated Visit Time', style: textTheme.titleSmall),
+                      Text(
+                        context.l10n.estimatedVisitTime,
+                        style: textTheme.titleSmall,
+                      ),
                       const SizedBox(height: AppSpacing.sm),
                       Wrap(
                         spacing: 8,
@@ -203,7 +210,10 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                         ],
                       ),
                       const SizedBox(height: AppSpacing.md + 2),
-                      Text('Sort Results By', style: textTheme.titleSmall),
+                      Text(
+                        context.l10n.sortResultsBy,
+                        style: textTheme.titleSmall,
+                      ),
                       const SizedBox(height: AppSpacing.sm),
                       Wrap(
                         spacing: 8,
@@ -240,11 +250,11 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                                 : AppColors.tealPrimary,
                           ),
                           title: Text(
-                            'Popular services only',
+                            context.l10n.popularOnly,
                             style: textTheme.titleSmall,
                           ),
                           subtitle: Text(
-                            'Show the most visited government desks',
+                            context.l10n.popularOnlySub,
                             style: textTheme.bodySmall,
                           ),
                           value: draftPopular,
@@ -265,7 +275,7 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                             Navigator.of(sheetContext).pop();
                           },
                           icon: const Icon(Icons.check_rounded),
-                          label: const Text('Apply Filters'),
+                          label: Text(context.l10n.applyFilters),
                         ),
                       ),
                     ],
@@ -299,7 +309,7 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Search Services'),
+        title: Text(context.l10n.searchServicesTitle),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.sm),
@@ -386,7 +396,7 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                     setState(() {});
                   },
                   decoration: InputDecoration(
-                    hintText: 'Search by service name, category, or office...',
+                    hintText: context.l10n.searchServicesHint,
                     prefixIcon: const Icon(Icons.search_rounded),
                     suffixIcon: query.isEmpty
                         ? null
@@ -407,7 +417,7 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                     scrollDirection: Axis.horizontal,
                     children: [
                       FilterChip(
-                        label: const Text('All'),
+                        label: Text(context.l10n.all),
                         selected: _selectedCategoryId == null,
                         showCheckmark: false,
                         onSelected: (_) =>
@@ -428,7 +438,7 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                                     ? AppColors.tealBright
                                     : category.accentColor),
                           ),
-                          label: Text(category.name),
+                          label: Text(context.l10n.categoryName(category.name)),
                           selected: _selectedCategoryId == category.id,
                           showCheckmark: false,
                           onSelected: (selected) {
@@ -496,8 +506,8 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                 if (!_hasAnyQueryOrFilter) ...[
                   if (_recentSearches.isNotEmpty) ...[
                     SectionHeader(
-                      title: 'Recent Searches',
-                      actionLabel: 'Clear all',
+                      title: context.l10n.recentSearches,
+                      actionLabel: context.l10n.clearAll,
                       onAction: () => setState(_recentSearches.clear),
                     ),
                     const SizedBox(height: AppSpacing.sm),
@@ -521,9 +531,9 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                     ),
                     const SizedBox(height: AppSpacing.lg),
                   ],
-                  const SectionHeader(
-                    title: 'Search Suggestions',
-                    subtitle: 'Quickly jump to popular government services',
+                  SectionHeader(
+                    title: context.l10n.searchSuggestions,
+                    subtitle: context.l10n.searchSuggestionsSub,
                   ),
                   const SizedBox(height: AppSpacing.sm + 2),
                   Wrap(
@@ -573,11 +583,11 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                 // Results Header
                 SectionHeader(
                   title: _hasAnyQueryOrFilter
-                      ? 'Search Results'
-                      : 'All Government Services',
-                  subtitle:
-                      '${results.length} ${results.length == 1 ? 'service' : 'services'} found',
-                  actionLabel: _hasAnyQueryOrFilter ? 'Clear all' : null,
+                      ? context.l10n.searchResults
+                      : context.l10n.allGovServices,
+                  subtitle: context.l10n.servicesFound(results.length),
+                  actionLabel:
+                      _hasAnyQueryOrFilter ? context.l10n.clearAll : null,
                   onAction: _hasAnyQueryOrFilter ? _clearAllFilters : null,
                 ),
                 const SizedBox(height: AppSpacing.sm + 4),
@@ -599,13 +609,14 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                         children: [
                           EmptyStateView(
                             icon: Icons.search_off_rounded,
-                            title: 'No matching services',
+                            title: context.l10n.noMatchingServices,
                             message: query.trim().isNotEmpty
-                                ? 'We could not find any government services '
-                                    'for "${query.trim()}" with your current filters.'
-                                : 'No government services match the selected '
-                                    'filters. Try broadening your selection.',
-                            actionLabel: 'Clear Filters',
+                                ? (context.l10n.isTamil
+                                    ? '"${query.trim()}" க்கான அரசு சேவைகள் கிடைக்கவில்லை.'
+                                    : 'We could not find any government services '
+                                        'for "${query.trim()}" with your current filters.')
+                                : context.l10n.noMatchingServicesSub,
+                            actionLabel: context.l10n.clearFilters,
                             onAction: _clearAllFilters,
                           ),
                           Padding(
@@ -615,7 +626,7 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                             child: Column(
                               children: [
                                 Text(
-                                  'Try searching for:',
+                                  context.l10n.trySearchingFor,
                                   style: textTheme.labelMedium?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
                                   ),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/government_service.dart';
 import '../../routes/app_routes.dart';
@@ -147,12 +148,12 @@ class _DocumentChecklistScreenState extends State<DocumentChecklistScreen> {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Document Checklist'),
+            title: Text(context.l10n.documentChecklistTitle),
             actions: [
               if (collectedCount < total && total > 0)
                 TextButton(
                   onPressed: _markAll,
-                  child: const Text('Mark all'),
+                  child: Text(context.l10n.markAll),
                 ),
               if (collectedCount > 0)
                 Padding(
@@ -188,7 +189,11 @@ class _DocumentChecklistScreenState extends State<DocumentChecklistScreen> {
                     child: OutlinedButton.icon(
                       onPressed: _isSaving ? null : _saveProgress,
                       icon: const Icon(Icons.save_rounded, size: 19),
-                      label: Text(_isSaving ? 'Saving...' : 'Save Progress'),
+                      label: Text(
+                        _isSaving
+                            ? context.l10n.saving
+                            : context.l10n.saveProgress,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -208,7 +213,7 @@ class _DocumentChecklistScreenState extends State<DocumentChecklistScreen> {
                             : AppColors.pureWhite,
                       ),
                       icon: const Icon(Icons.edit_note_rounded, size: 20),
-                      label: const Text('Start Note'),
+                      label: Text(context.l10n.startNote),
                     ),
                   ),
                 ],
@@ -359,7 +364,7 @@ class _DocumentChecklistScreenState extends State<DocumentChecklistScreen> {
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
-                                  'Progress saves automatically on this device',
+                                  context.l10n.autoSaveHint,
                                   style: TextStyle(
                                     color: AppColors.pureWhite
                                         .withValues(alpha: 0.82),
@@ -441,7 +446,7 @@ class _DocumentChecklistScreenState extends State<DocumentChecklistScreen> {
                 child: Row(
                   children: [
                     FilterChip(
-                      label: Text('All ($total)'),
+                      label: Text('${context.l10n.all} ($total)'),
                       selected: _filter == _ChecklistFilter.all,
                       showCheckmark: false,
                       onSelected: (_) =>
@@ -449,7 +454,8 @@ class _DocumentChecklistScreenState extends State<DocumentChecklistScreen> {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     FilterChip(
-                      label: Text('Remaining ($remainingCount)'),
+                      label:
+                          Text('${context.l10n.remaining} ($remainingCount)'),
                       selected: _filter == _ChecklistFilter.remaining,
                       showCheckmark: false,
                       onSelected: (_) =>
@@ -457,7 +463,8 @@ class _DocumentChecklistScreenState extends State<DocumentChecklistScreen> {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     FilterChip(
-                      label: Text('Collected ($collectedCount)'),
+                      label:
+                          Text('${context.l10n.collected} ($collectedCount)'),
                       selected: _filter == _ChecklistFilter.collected,
                       showCheckmark: false,
                       onSelected: (_) =>
@@ -690,7 +697,9 @@ class _ChecklistDocumentCard extends StatelessWidget {
                                     BorderRadius.circular(AppRadii.pill),
                               ),
                               child: Text(
-                                isCollected ? 'Collected' : 'Needed',
+                                isCollected
+                                    ? context.l10n.collected
+                                    : context.l10n.needed,
                                 style: TextStyle(
                                   color: isCollected
                                       ? AppColors.pureWhite

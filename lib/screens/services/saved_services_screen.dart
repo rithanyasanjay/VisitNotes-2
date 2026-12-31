@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/government_service.dart';
 import '../../routes/app_routes.dart';
@@ -93,12 +94,13 @@ class SavedServicesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Saved Services'),
+        title: Text(l10n.savedServicesTitle),
         actions: [
           ListenableBuilder(
             listenable: favoritesService,
@@ -108,7 +110,7 @@ class SavedServicesScreen extends StatelessWidget {
               }
               return TextButton(
                 onPressed: () => _confirmClearAll(context),
-                child: const Text('Clear all'),
+                child: Text(l10n.clearAll),
               );
             },
           ),
@@ -135,10 +137,9 @@ class SavedServicesScreen extends StatelessWidget {
                   ),
                   child: EmptyStateView(
                     icon: Icons.favorite_border_rounded,
-                    title: 'No saved services yet',
-                    message:
-                        'Tap the heart icon on any government service card to bookmark it here for quick access.',
-                    actionLabel: 'Browse Services',
+                    title: l10n.noSavedServices,
+                    message: l10n.noSavedServicesSub,
+                    actionLabel: l10n.browseServices,
                     onAction: () => _openSearch(context),
                   ),
                 ),

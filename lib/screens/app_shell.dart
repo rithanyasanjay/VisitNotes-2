@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/localization/app_localizations.dart';
 import '../core/theme/app_colors.dart';
 import '../routes/app_routes.dart';
 import '../services/appointments_service.dart';
@@ -56,6 +57,7 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final screens = <Widget>[
       HomeScreen(
@@ -109,7 +111,7 @@ class _AppShellState extends State<AppShell> {
                       : Icons.add_rounded,
                   size: 22,
                 ),
-                label: Text(_selectedIndex == 2 ? 'New Visit' : 'New Note'),
+                label: Text(_selectedIndex == 2 ? l10n.newVisit : l10n.newNote),
               ),
             ),
       bottomNavigationBar: DecoratedBox(
@@ -124,26 +126,26 @@ class _AppShellState extends State<AppShell> {
         child: NavigationBar(
           selectedIndex: _selectedIndex,
           onDestinationSelected: _selectTab,
-          destinations: const [
+          destinations: [
             NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home_rounded),
-              label: 'Home',
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: const Icon(Icons.home_rounded),
+              label: l10n.navHome,
             ),
             NavigationDestination(
-              icon: Icon(Icons.sticky_note_2_outlined),
-              selectedIcon: Icon(Icons.sticky_note_2_rounded),
-              label: 'Notes',
+              icon: const Icon(Icons.sticky_note_2_outlined),
+              selectedIcon: const Icon(Icons.sticky_note_2_rounded),
+              label: l10n.navNotes,
             ),
             NavigationDestination(
-              icon: Icon(Icons.calendar_month_outlined),
-              selectedIcon: Icon(Icons.calendar_month_rounded),
-              label: 'Schedule',
+              icon: const Icon(Icons.calendar_month_outlined),
+              selectedIcon: const Icon(Icons.calendar_month_rounded),
+              label: l10n.navSchedule,
             ),
             NavigationDestination(
-              icon: Icon(Icons.settings_outlined),
-              selectedIcon: Icon(Icons.settings_rounded),
-              label: 'Settings',
+              icon: const Icon(Icons.settings_outlined),
+              selectedIcon: const Icon(Icons.settings_rounded),
+              label: l10n.navSettings,
             ),
           ],
         ),

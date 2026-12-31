@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'core/constants/app_constants.dart';
+import 'core/localization/app_localizations.dart';
 import 'core/theme/app_theme.dart';
 import 'routes/app_routes.dart';
 import 'services/appointments_service.dart';
@@ -25,12 +26,14 @@ class _VisitNotesAppState extends State<VisitNotesApp> {
   final FavoritesService _favoritesService = FavoritesService();
   final AppointmentsService _appointmentsService = AppointmentsService();
   final NotificationsService _notificationsService = NotificationsService();
+  final LocalizationService _localizationService = LocalizationService();
   final AuthService _authService = AuthService();
   bool _isDarkMode = false;
 
   @override
   void initState() {
     super.initState();
+    _localizationService.load();
     _notesService.load();
     _checklistService.load();
     _favoritesService.load();
@@ -40,6 +43,7 @@ class _VisitNotesAppState extends State<VisitNotesApp> {
 
   @override
   void dispose() {
+    _localizationService.dispose();
     _notesService.dispose();
     _guideProgressService.dispose();
     _checklistService.dispose();
@@ -56,24 +60,27 @@ class _VisitNotesAppState extends State<VisitNotesApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: AppConstants.appName,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: _isDarkMode ? ThemeMode.dark : ThemeMode.light,
-      initialRoute: AppRoutes.home,
-      onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(
-        settings,
-        notesService: _notesService,
-        guideProgress: _guideProgressService,
-        checklistService: _checklistService,
-        favoritesService: _favoritesService,
-        appointmentsService: _appointmentsService,
-        notificationsService: _notificationsService,
-        authService: _authService,
-        isDarkMode: _isDarkMode,
-        onThemeChanged: _handleThemeChanged,
+    return LanguageScope(
+      service: _localizationService,
+      child: MaterialApp(
+        title: AppConstants.appName,
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: _isDarkMode ? ThemeMode.dark : ThemeMode.light,
+        initialRoute: AppRoutes.home,
+        onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(
+          settings,
+          notesService: _notesService,
+          guideProgress: _guideProgressService,
+          checklistService: _checklistService,
+          favoritesService: _favoritesService,
+          appointmentsService: _appointmentsService,
+          notificationsService: _notificationsService,
+          authService: _authService,
+          isDarkMode: _isDarkMode,
+          onThemeChanged: _handleThemeChanged,
+        ),
       ),
     );
   }

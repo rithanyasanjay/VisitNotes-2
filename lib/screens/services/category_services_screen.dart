@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/government_service.dart';
 import '../../routes/app_routes.dart';
@@ -63,6 +64,7 @@ class _CategoryServicesScreenState extends State<CategoryServicesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final colorScheme = Theme.of(context).colorScheme;
     final services = GovernmentServicesData.filter(
@@ -72,7 +74,7 @@ class _CategoryServicesScreenState extends State<CategoryServicesScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.category.name),
+        title: Text(l10n.categoryName(widget.category.name)),
       ),
       floatingActionButton: DecoratedBox(
         decoration: BoxDecoration(
@@ -83,7 +85,7 @@ class _CategoryServicesScreenState extends State<CategoryServicesScreen> {
           onPressed: _openCustomNote,
           elevation: 0,
           icon: const Icon(Icons.add_rounded, size: 22),
-          label: const Text('New Note'),
+          label: Text(l10n.newNote),
         ),
       ),
       body: ListenableBuilder(
@@ -165,7 +167,7 @@ class _CategoryServicesScreenState extends State<CategoryServicesScreen> {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              widget.category.name,
+                              l10n.categoryName(widget.category.name),
                               style: const TextStyle(
                                 color: AppColors.pureWhite,
                                 fontSize: 22,
@@ -206,7 +208,8 @@ class _CategoryServicesScreenState extends State<CategoryServicesScreen> {
               decoration: InputDecoration(
                 filled: true,
                 fillColor: colorScheme.surface,
-                hintText: 'Search in ${widget.category.name}...',
+                hintText:
+                    '${l10n.searchServicesTitle} — ${l10n.categoryName(widget.category.name)}...',
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _searchController.text.isEmpty
                     ? null

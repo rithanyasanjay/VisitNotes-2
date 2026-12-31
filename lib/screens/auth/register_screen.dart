@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/form_validators.dart';
 import '../../routes/app_routes.dart';
@@ -89,7 +90,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Create Account'),
+        title: Text(context.l10n.createAccount),
       ),
       body: Form(
         key: _formKey,
@@ -132,10 +133,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
                       validator: FormValidators.fullName,
-                      decoration: const InputDecoration(
-                        labelText: 'Full Name',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.fullName,
                         hintText: 'e.g., Priya Nair',
-                        prefixIcon: Icon(Icons.badge_rounded),
+                        prefixIcon: const Icon(Icons.badge_rounded),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -144,10 +145,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       validator: FormValidators.email,
-                      decoration: const InputDecoration(
-                        labelText: 'Email Address',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.emailAddress,
                         hintText: 'name@example.com',
-                        prefixIcon: Icon(Icons.email_rounded),
+                        prefixIcon: const Icon(Icons.email_rounded),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -156,17 +157,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       keyboardType: TextInputType.phone,
                       textInputAction: TextInputAction.next,
                       validator: FormValidators.mobile,
-                      decoration: const InputDecoration(
-                        labelText: 'Mobile Number',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.mobileNumber,
                         hintText: '9876543210',
-                        prefixIcon: Icon(Icons.phone_android_rounded),
+                        prefixIcon: const Icon(Icons.phone_android_rounded),
                         prefixText: '+91 ',
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     AuthPasswordField(
                       controller: _passwordController,
-                      labelText: 'Password',
+                      labelText: context.l10n.password,
                       hintText: 'At least 8 chars with letter & number',
                       textInputAction: TextInputAction.next,
                       onChanged: (_) => setState(() {}),
@@ -207,7 +208,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: AppSpacing.md),
                     AuthPasswordField(
                       controller: _confirmPasswordController,
-                      labelText: 'Confirm Password',
+                      labelText: context.l10n.confirmPassword,
                       hintText: 'Re-enter your password',
                       textInputAction: TextInputAction.done,
                       validator: (value) => FormValidators.confirmPassword(
@@ -254,7 +255,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             : AppColors.pureWhite,
                       ),
                       icon: const Icon(Icons.person_add_alt_1_rounded, size: 20),
-                      label: const Text('Create Account'),
+                      label: Text(context.l10n.createAccount),
                     ),
                   ],
                 ),
@@ -272,7 +273,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 TextButton(
                   onPressed: _openLogin,
-                  child: const Text('Sign In'),
+                  child: Text(context.l10n.signIn),
                 ),
               ],
             ),

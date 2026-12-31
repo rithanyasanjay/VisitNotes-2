@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/government_service.dart';
 import '../../routes/app_routes.dart';
@@ -11,6 +12,7 @@ import '../../services/notifications_service.dart';
 import '../../services/visit_notes_service.dart';
 import '../../widgets/app_logo.dart';
 import '../../widgets/empty_state_view.dart';
+import '../../widgets/language_switcher.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/service_list_card.dart';
 import '../../widgets/visit_note_card.dart';
@@ -102,6 +104,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
@@ -129,7 +132,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 Text(
-                  'Public Office Guide',
+                  l10n.homeSubtitle,
                   style: textTheme.labelSmall?.copyWith(
                     color: isDark
                         ? AppColors.tealBright
@@ -331,65 +334,69 @@ class _HomeScreenState extends State<HomeScreen> {
                           Row(
                             children: [
                               const AppLogo(size: 46, onDark: true),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: 10),
                               Expanded(
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 11,
-                                    vertical: 5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.pureWhite
-                                        .withValues(alpha: 0.14),
-                                    borderRadius:
-                                        BorderRadius.circular(AppRadii.pill),
-                                    border: Border.all(
-                                      color: AppColors.pureWhite
-                                          .withValues(alpha: 0.22),
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 5,
                                     ),
-                                  ),
-                                  child: const Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.verified_rounded,
-                                        size: 13,
-                                        color: AppColors.tealContainer,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.pureWhite
+                                          .withValues(alpha: 0.14),
+                                      borderRadius:
+                                          BorderRadius.circular(AppRadii.pill),
+                                      border: Border.all(
+                                        color: AppColors.pureWhite
+                                            .withValues(alpha: 0.22),
                                       ),
-                                      SizedBox(width: 6),
-                                      Flexible(
-                                        child: Text(
-                                          'SMART PUBLIC OFFICE ASSISTANT',
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            color: AppColors.pureWhite,
-                                            fontSize: 10.5,
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: 0.65,
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(
+                                          Icons.verified_rounded,
+                                          size: 13,
+                                          color: AppColors.tealContainer,
+                                        ),
+                                        const SizedBox(width: 5),
+                                        Flexible(
+                                          child: Text(
+                                            l10n.homeBadge,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              color: AppColors.pureWhite,
+                                              fontSize: 9.5,
+                                              fontWeight: FontWeight.w700,
+                                              letterSpacing: 0.4,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
+                              const SizedBox(width: 6),
+                              const LanguageSwitcherPill(onDark: true),
                             ],
                           ),
                           const SizedBox(height: AppSpacing.md + 2),
-                          const Text(
-                            'Welcome back!\nPlan your next office visit.',
-                            style: TextStyle(
+                          Text(
+                            l10n.homeWelcomeTitle,
+                            style: const TextStyle(
                               color: AppColors.pureWhite,
-                              fontSize: 23,
+                              fontSize: 22,
                               fontWeight: FontWeight.w800,
-                              letterSpacing: -0.45,
-                              height: 1.22,
+                              letterSpacing: -0.4,
+                              height: 1.24,
                             ),
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           Text(
-                            'Explore government services, check required '
-                            'documents, and log every visit note in one place.',
+                            l10n.homeWelcomeBody,
                             style: TextStyle(
                               color:
                                   AppColors.pureWhite.withValues(alpha: 0.86),
@@ -403,20 +410,20 @@ class _HomeScreenState extends State<HomeScreen> {
                               _HeroStatChip(
                                 icon: Icons.sticky_note_2_rounded,
                                 value: '${widget.notesService.totalCount}',
-                                label: 'Notes',
+                                label: l10n.statNotes,
                               ),
                               const SizedBox(width: 10),
                               _HeroStatChip(
                                 icon: Icons.flag_rounded,
                                 value: '${widget.notesService.followUpCount}',
-                                label: 'Follow-ups',
+                                label: l10n.statFollowUps,
                               ),
                               const SizedBox(width: 10),
                               _HeroStatChip(
                                 icon: Icons.account_balance_rounded,
                                 value:
                                     '${GovernmentServicesData.services.length}',
-                                label: 'Services',
+                                label: l10n.statServices,
                               ),
                             ],
                           ),
@@ -442,7 +449,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   decoration: InputDecoration(
                     filled: true,
                     fillColor: colorScheme.surface,
-                    hintText: 'Search government services or offices...',
+                    hintText: l10n.homeSearchHint,
                     prefixIcon: const Icon(Icons.search_rounded),
                     suffixIcon: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -498,9 +505,9 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: AppSpacing.lg),
               // Service Categories Grid (8 categories -> navigates to CategoryServicesScreen)
-              const SectionHeader(
-                title: 'Service Categories',
-                subtitle: 'Tap any category to explore services & checklists',
+              SectionHeader(
+                title: l10n.serviceCategories,
+                subtitle: l10n.serviceCategoriesSub,
               ),
               const SizedBox(height: AppSpacing.sm + 4),
               GridView.builder(
@@ -571,9 +578,9 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
-                                    'Government Offices Directory',
-                                    style: TextStyle(
+                                  Text(
+                                    l10n.officesBannerTitle,
+                                    style: const TextStyle(
                                       color: AppColors.pureWhite,
                                       fontSize: 16,
                                       fontWeight: FontWeight.w800,
@@ -581,7 +588,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                   const SizedBox(height: 3),
                                   Text(
-                                    'Addresses, phone numbers, working hours & map directions',
+                                    l10n.officesBannerSub,
                                     style: TextStyle(
                                       color: AppColors.pureWhite
                                           .withValues(alpha: 0.84),
@@ -618,12 +625,12 @@ class _HomeScreenState extends State<HomeScreen> {
               // Popular Government Services
               SectionHeader(
                 title: hasSearch
-                    ? 'Search Results'
-                    : 'Popular Government Services',
+                    ? l10n.searchResults
+                    : l10n.popularGovServices,
                 subtitle: hasSearch
-                    ? '${displayedServices.length} ${displayedServices.length == 1 ? 'service' : 'services'} found'
-                    : 'Tap any service to view required documents',
-                actionLabel: hasSearch ? 'Clear search' : null,
+                    ? l10n.servicesFound(displayedServices.length)
+                    : l10n.popularGovServicesSub,
+                actionLabel: hasSearch ? l10n.clearSearch : null,
                 onAction: hasSearch
                     ? () => setState(() => _searchController.clear())
                     : null,
@@ -641,10 +648,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   child: EmptyStateView(
                     icon: Icons.manage_search_rounded,
-                    title: 'No matching services',
-                    message:
-                        'Try another keyword or browse a category above.',
-                    actionLabel: 'Clear Search',
+                    title: l10n.noMatchingServices,
+                    message: l10n.noMatchingServicesSub,
+                    actionLabel: l10n.clearSearch,
                     onAction: () => setState(() => _searchController.clear()),
                   ),
                 )
@@ -663,8 +669,8 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: AppSpacing.md),
               // Recent Visit Notes Preview
               SectionHeader(
-                title: 'Recent Visit Notes',
-                actionLabel: 'View all',
+                title: l10n.recentVisitNotes,
+                actionLabel: l10n.viewAll,
                 onAction: widget.onViewAllNotes,
               ),
               const SizedBox(height: AppSpacing.sm + 4),
@@ -680,10 +686,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   child: EmptyStateView(
                     icon: Icons.note_add_rounded,
-                    title: 'No visit notes yet',
-                    message:
-                        'Create your first visit note to start tracking updates.',
-                    actionLabel: 'New Note',
+                    title: l10n.noVisitNotesYet,
+                    message: l10n.noVisitNotesYetSub,
+                    actionLabel: l10n.newNote,
                     onAction: widget.onNewNote,
                   ),
                 )
@@ -781,6 +786,7 @@ class _ServiceCategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
@@ -853,13 +859,16 @@ class _ServiceCategoryCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        category.name,
+                        context.l10n.categoryName(category.name),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.titleSmall,
                       ),
                       Text(
-                        category.subtitle,
+                        context.l10n.categorySubtitle(
+                          category.id,
+                          category.subtitle,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.bodySmall?.copyWith(
