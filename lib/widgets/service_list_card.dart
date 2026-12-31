@@ -8,10 +8,12 @@ class ServiceListCard extends StatelessWidget {
     super.key,
     required this.service,
     required this.onTap,
+    this.collectedCount = 0,
   });
 
   final GovernmentService service;
   final VoidCallback onTap;
+  final int collectedCount;
 
   @override
   Widget build(BuildContext context) {
@@ -19,6 +21,9 @@ class ServiceListCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final accent = isDark ? AppColors.tealBright : service.accentColor;
+    final totalDocs = service.requiredDocuments.length;
+    final safeCollected = collectedCount.clamp(0, totalDocs);
+    final percent = totalDocs == 0 ? 0 : ((safeCollected / totalDocs) * 100).round();
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -82,8 +87,16 @@ class ServiceListCard extends StatelessWidget {
                             ),
                             _ServiceMetaTag(
                               icon: Icons.description_outlined,
-                              label: '${service.requiredDocuments.length} docs',
+                              label: '$totalDocs docs',
                             ),
+                            if (safeCollected > 0)
+                              _ServiceMetaTag(
+                                icon: percent == 100
+                                    ? Icons.check_circle_rounded
+                                    : Icons.checklist_rounded,
+                                label: '$percent% ready',
+                                highlighted: true,
+                              ),
                           ],
                         ),
                       ],
@@ -119,33 +132,43 @@ class _ServiceMetaTag extends StatelessWidget {
   const _ServiceMetaTag({
     required this.icon,
     required this.label,
+    this.highlighted = false,
   });
 
   final IconData icon;
   final String label;
+  final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final colorScheme = Theme.of(context).colorScheme;
+    final bgColor = highlighted
+        ? (isDark
+            ? AppColors.tealBright.withValues(alpha: 0.18)
+            : AppColors.tealSoft)
+        : (isDark ? AppColors.darkSurfaceHigh : AppColors.offWhiteCanvas);
+    final fgColor = highlighted
+        ? (isDark ? AppColors.tealBright : AppColors.tealDark)
+        : colorScheme.onSurfaceVariant;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceHigh : AppColors.offWhiteCanvas,
+        color: bgColor,
         borderRadius: BorderRadius.circular(AppRadii.xs),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: colorScheme.onSurfaceVariant),
+          Icon(icon, size: 12, color: fgColor),
           const SizedBox(width: 4),
           Text(
             label,
             style: TextStyle(
-              color: colorScheme.onSurfaceVariant,
+              color: fgColor,
               fontSize: 11,
-              fontWeight: FontWeight.w600,
+              fontWeight: highlighted ? FontWeight.w700 : FontWeight.w600,
             ),
           ),
         ],

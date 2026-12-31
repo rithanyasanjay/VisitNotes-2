@@ -4,6 +4,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/government_service.dart';
 import '../../routes/app_routes.dart';
+import '../../services/document_checklist_service.dart';
 import '../../services/government_services_data.dart';
 import '../../services/visit_notes_service.dart';
 import '../../widgets/app_logo.dart';
@@ -16,12 +17,14 @@ class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.notesService,
+    required this.checklistService,
     required this.onNewNote,
     required this.onViewAllNotes,
     required this.onViewSchedule,
   });
 
   final VisitNotesService notesService;
+  final DocumentChecklistService checklistService;
   final VoidCallback onNewNote;
   final VoidCallback onViewAllNotes;
   final VoidCallback onViewSchedule;
@@ -144,7 +147,10 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       body: ListenableBuilder(
-        listenable: widget.notesService,
+        listenable: Listenable.merge([
+          widget.notesService,
+          widget.checklistService,
+        ]),
         builder: (context, _) {
           final recentNotes = widget.notesService.recentNotes;
 
@@ -423,6 +429,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 for (final service in displayedServices) ...[
                   ServiceListCard(
                     service: service,
+                    collectedCount:
+                        widget.checklistService.collectedCountFor(service.id),
                     onTap: () => _openServiceDetails(service),
                   ),
                   const SizedBox(height: 12),

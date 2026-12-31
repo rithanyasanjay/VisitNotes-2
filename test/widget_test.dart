@@ -1,8 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visit_notes_2/app.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
   testWidgets('Visit Notes 2.0 renders home screen and bottom navigation',
       (WidgetTester tester) async {
     await tester.pumpWidget(const VisitNotesApp());
@@ -139,5 +143,40 @@ void main() {
     await tester.tap(find.text('Previous'));
     await tester.pumpAndSettle();
     expect(find.text('STEP 1 OF 5'), findsOneWidget);
+  });
+
+  testWidgets('Document checklist marks items collected and updates percentage',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const VisitNotesApp());
+
+    await tester.tap(find.text('Aadhaar'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Aadhaar Address & Demographic Update'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Open Document Checklist'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Open Document Checklist'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Document Checklist'), findsOneWidget);
+    expect(find.text('0%'), findsOneWidget);
+    expect(find.text('0 of 3 documents collected'), findsOneWidget);
+
+    await tester.tap(find.text('Existing Aadhaar card copy'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('33%'), findsOneWidget);
+    expect(find.text('1 of 3 documents collected'), findsOneWidget);
+
+    await tester.tap(find.text('Mark all'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('100%'), findsOneWidget);
+    expect(find.text('All documents collected (100%)'), findsOneWidget);
   });
 }

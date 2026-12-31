@@ -7,8 +7,10 @@ import '../screens/notes/create_note_screen.dart';
 import '../screens/notes/note_detail_screen.dart';
 import '../screens/services/application_guide_screen.dart';
 import '../screens/services/category_services_screen.dart';
+import '../screens/services/document_checklist_screen.dart';
 import '../screens/services/search_services_screen.dart';
 import '../screens/services/service_detail_screen.dart';
+import '../services/document_checklist_service.dart';
 import '../services/guide_progress_service.dart';
 import '../services/visit_notes_service.dart';
 
@@ -30,11 +32,13 @@ abstract final class AppRoutes {
   static const String searchServices = '/search-services';
   static const String serviceDetail = '/service-detail';
   static const String applicationGuide = '/application-guide';
+  static const String documentChecklist = '/document-checklist';
 
   static Route<dynamic> onGenerateRoute(
     RouteSettings settings, {
     required VisitNotesService notesService,
     required GuideProgressService guideProgress,
+    required DocumentChecklistService checklistService,
     required bool isDarkMode,
     required ValueChanged<bool> onThemeChanged,
   }) {
@@ -44,6 +48,7 @@ abstract final class AppRoutes {
           settings: settings,
           builder: (_) => AppShell(
             notesService: notesService,
+            checklistService: checklistService,
             isDarkMode: isDarkMode,
             onThemeChanged: onThemeChanged,
           ),
@@ -72,7 +77,10 @@ abstract final class AppRoutes {
         final category = settings.arguments as ServiceCategory;
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => CategoryServicesScreen(category: category),
+          builder: (_) => CategoryServicesScreen(
+            category: category,
+            checklistService: checklistService,
+          ),
         );
       case searchServices:
         final args = settings.arguments is SearchServicesArgs
@@ -83,6 +91,7 @@ abstract final class AppRoutes {
           builder: (_) => SearchServicesScreen(
             initialQuery: args.initialQuery,
             initialCategoryId: args.initialCategoryId,
+            checklistService: checklistService,
           ),
         );
       case serviceDetail:
@@ -92,6 +101,7 @@ abstract final class AppRoutes {
           builder: (_) => ServiceDetailScreen(
             service: service,
             guideProgress: guideProgress,
+            checklistService: checklistService,
           ),
         );
       case applicationGuide:
@@ -103,11 +113,21 @@ abstract final class AppRoutes {
             guideProgress: guideProgress,
           ),
         );
+      case documentChecklist:
+        final service = settings.arguments as GovernmentService;
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => DocumentChecklistScreen(
+            service: service,
+            checklistService: checklistService,
+          ),
+        );
       default:
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => AppShell(
             notesService: notesService,
+            checklistService: checklistService,
             isDarkMode: isDarkMode,
             onThemeChanged: onThemeChanged,
           ),

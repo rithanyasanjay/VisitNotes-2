@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_colors.dart';
 import '../routes/app_routes.dart';
+import '../services/document_checklist_service.dart';
 import '../services/visit_notes_service.dart';
 import 'home/home_screen.dart';
 import 'notes/notes_list_screen.dart';
@@ -12,11 +13,13 @@ class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
     required this.notesService,
+    required this.checklistService,
     required this.isDarkMode,
     required this.onThemeChanged,
   });
 
   final VisitNotesService notesService;
+  final DocumentChecklistService checklistService;
   final bool isDarkMode;
   final ValueChanged<bool> onThemeChanged;
 
@@ -41,6 +44,7 @@ class _AppShellState extends State<AppShell> {
     final screens = <Widget>[
       HomeScreen(
         notesService: widget.notesService,
+        checklistService: widget.checklistService,
         onNewNote: _openCreateNote,
         onViewAllNotes: () => _selectTab(1),
         onViewSchedule: () => _selectTab(2),
@@ -55,6 +59,7 @@ class _AppShellState extends State<AppShell> {
       ),
       SettingsScreen(
         notesService: widget.notesService,
+        checklistService: widget.checklistService,
         isDarkMode: widget.isDarkMode,
         onThemeChanged: widget.onThemeChanged,
       ),

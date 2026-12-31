@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/government_service.dart';
 import '../../routes/app_routes.dart';
+import '../../services/document_checklist_service.dart';
 import '../../services/government_services_data.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/section_header.dart';
@@ -11,10 +12,12 @@ import '../../widgets/service_list_card.dart';
 class SearchServicesScreen extends StatefulWidget {
   const SearchServicesScreen({
     super.key,
+    required this.checklistService,
     this.initialQuery = '',
     this.initialCategoryId,
   });
 
+  final DocumentChecklistService checklistService;
   final String initialQuery;
   final String? initialCategoryId;
 
@@ -628,9 +631,14 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                   ),
                 ] else
                   for (int i = 0; i < results.length; i++) ...[
-                    ServiceListCard(
-                      service: results[i],
-                      onTap: () => _openServiceDetails(results[i]),
+                    ListenableBuilder(
+                      listenable: widget.checklistService,
+                      builder: (context, _) => ServiceListCard(
+                        service: results[i],
+                        collectedCount: widget.checklistService
+                            .collectedCountFor(results[i].id),
+                        onTap: () => _openServiceDetails(results[i]),
+                      ),
                     ),
                     if (i != results.length - 1) const SizedBox(height: 12),
                   ],

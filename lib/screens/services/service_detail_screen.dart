@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/government_service.dart';
 import '../../routes/app_routes.dart';
+import '../../services/document_checklist_service.dart';
 import '../../services/guide_progress_service.dart';
 import '../../widgets/status_badge.dart';
 
@@ -12,26 +13,27 @@ class ServiceDetailScreen extends StatefulWidget {
     super.key,
     required this.service,
     required this.guideProgress,
+    required this.checklistService,
   });
 
   final GovernmentService service;
   final GuideProgressService guideProgress;
+  final DocumentChecklistService checklistService;
 
   @override
   State<ServiceDetailScreen> createState() => _ServiceDetailScreenState();
 }
 
 class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
-  final Set<int> _checkedDocs = {};
-
   void _toggleDoc(int index) {
-    setState(() {
-      if (_checkedDocs.contains(index)) {
-        _checkedDocs.remove(index);
-      } else {
-        _checkedDocs.add(index);
-      }
-    });
+    widget.checklistService.toggleDocument(widget.service.id, index);
+  }
+
+  void _openDocumentChecklist() {
+    Navigator.of(context).pushNamed(
+      AppRoutes.documentChecklist,
+      arguments: widget.service,
+    );
   }
 
   Future<void> _copyWebsite() async {
@@ -65,11 +67,17 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    final totalDocs = service.requiredDocuments.length;
-    final readyDocs = _checkedDocs.length;
-    final progress = totalDocs == 0 ? 0.0 : readyDocs / totalDocs;
+    return ListenableBuilder(
+      listenable: widget.checklistService,
+      builder: (context, _) {
+        final totalDocs = service.requiredDocuments.length;
+        final checkedDocs =
+            widget.checklistService.collectedIndicesFor(service.id);
+        final readyDocs = checkedDocs.length.clamp(0, totalDocs);
+        final progress = totalDocs == 0 ? 0.0 : readyDocs / totalDocs;
+        final percent = (progress * 100).round();
 
-    return Scaffold(
+        return Scaffold(
       appBar: AppBar(
         title: Text(service.categoryLabel),
         actions: [
@@ -121,7 +129,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '$readyDocs of $totalDocs docs ready',
+                      '$readyDocs of $totalDocs docs ready • $percent%',
                       style: textTheme.labelMedium?.copyWith(
                         color: isDark
                             ? AppColors.tealBright
@@ -323,7 +331,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                 borderRadius: BorderRadius.circular(AppRadii.pill),
               ),
               child: Text(
-                '$readyDocs / $totalDocs',
+                '$readyDocs / $totalDocs • $percent%',
                 style: TextStyle(
                   color: readyDocs == totalDocs && totalDocs > 0
                       ? AppColors.pureWhite
@@ -351,13 +359,13 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Tap documents to track what you have packed',
+                  'Tap documents to mark collected (saved automatically)',
                   style: textTheme.bodySmall,
                 ),
                 const SizedBox(height: 12),
                 for (int i = 0; i < totalDocs; i++) ...[
                   Material(
-                    color: _checkedDocs.contains(i)
+                    color: checkedDocs.contains(i)
                         ? (isDark
                             ? AppColors.tealBright.withValues(alpha: 0.14)
                             : AppColors.tealSoft)
@@ -376,11 +384,11 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                         child: Row(
                           children: [
                             Icon(
-                              _checkedDocs.contains(i)
+                              checkedDocs.contains(i)
                                   ? Icons.check_box_rounded
                                   : Icons.check_box_outline_blank_rounded,
                               size: 21,
-                              color: _checkedDocs.contains(i)
+                              color: checkedDocs.contains(i)
                                   ? (isDark
                                       ? AppColors.tealBright
                                       : AppColors.tealPrimary)
@@ -392,10 +400,10 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                                 service.requiredDocuments[i],
                                 style: textTheme.bodyMedium?.copyWith(
                                   fontWeight: FontWeight.w500,
-                                  decoration: _checkedDocs.contains(i)
+                                  decoration: checkedDocs.contains(i)
                                       ? TextDecoration.lineThrough
                                       : TextDecoration.none,
-                                  color: _checkedDocs.contains(i)
+                                  color: checkedDocs.contains(i)
                                       ? colorScheme.onSurfaceVariant
                                       : colorScheme.onSurface,
                                 ),
@@ -408,6 +416,19 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                   ),
                   if (i != totalDocs - 1) const SizedBox(height: 8),
                 ],
+                const SizedBox(height: AppSpacing.md),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: _openDocumentChecklist,
+                    icon: const Icon(Icons.fact_check_rounded, size: 19),
+                    label: Text(
+                      readyDocs > 0 && readyDocs < totalDocs
+                          ? 'Continue Document Checklist ($percent%)'
+                          : 'Open Document Checklist',
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -665,6 +686,8 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           ),
         ],
       ),
+    );
+      },
     );
   }
 }

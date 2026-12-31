@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/government_service.dart';
 import '../../routes/app_routes.dart';
+import '../../services/document_checklist_service.dart';
 import '../../services/government_services_data.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/service_list_card.dart';
@@ -11,9 +12,11 @@ class CategoryServicesScreen extends StatefulWidget {
   const CategoryServicesScreen({
     super.key,
     required this.category,
+    required this.checklistService,
   });
 
   final ServiceCategory category;
+  final DocumentChecklistService checklistService;
 
   @override
   State<CategoryServicesScreen> createState() => _CategoryServicesScreenState();
@@ -64,9 +67,11 @@ class _CategoryServicesScreenState extends State<CategoryServicesScreen> {
           label: const Text('New Note'),
         ),
       ),
-      body: ListView(
-        padding: AppSpacing.screenPadding,
-        children: [
+      body: ListenableBuilder(
+        listenable: widget.checklistService,
+        builder: (context, _) => ListView(
+          padding: AppSpacing.screenPadding,
+          children: [
           // Category Hero Header
           Container(
             clipBehavior: Clip.antiAlias,
@@ -241,11 +246,14 @@ class _CategoryServicesScreenState extends State<CategoryServicesScreen> {
             for (int i = 0; i < services.length; i++) ...[
               ServiceListCard(
                 service: services[i],
+                collectedCount:
+                    widget.checklistService.collectedCountFor(services[i].id),
                 onTap: () => _openServiceDetails(services[i]),
               ),
               if (i != services.length - 1) const SizedBox(height: 12),
             ],
-        ],
+          ],
+        ),
       ),
     );
   }

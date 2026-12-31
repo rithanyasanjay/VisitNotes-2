@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
+import '../../services/document_checklist_service.dart';
 import '../../services/visit_notes_service.dart';
 import '../../widgets/app_logo.dart';
 import '../../widgets/section_header.dart';
@@ -10,11 +11,13 @@ class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     super.key,
     required this.notesService,
+    required this.checklistService,
     required this.isDarkMode,
     required this.onThemeChanged,
   });
 
   final VisitNotesService notesService;
+  final DocumentChecklistService checklistService;
   final bool isDarkMode;
   final ValueChanged<bool> onThemeChanged;
 
@@ -36,7 +39,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: const Text('Settings'),
       ),
       body: ListenableBuilder(
-        listenable: widget.notesService,
+        listenable: Listenable.merge([
+          widget.notesService,
+          widget.checklistService,
+        ]),
         builder: (context, _) {
           return ListView(
             padding: const EdgeInsets.fromLTRB(
@@ -216,6 +222,48 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         vertical: 4,
                       ),
                       leading: _IconBadge(
+                        icon: Icons.fact_check_rounded,
+                        color: isDark
+                            ? AppColors.tealBright
+                            : AppColors.tealPrimary,
+                        isDark: isDark,
+                      ),
+                      title: Text(
+                        'Documents Collected',
+                        style: textTheme.titleSmall,
+                      ),
+                      subtitle: Text(
+                        '${widget.checklistService.startedServicesCount} service checklists started',
+                        style: textTheme.bodySmall,
+                      ),
+                      trailing: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? AppColors.darkSurfaceHigh
+                              : AppColors.navySoft,
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                        ),
+                        child: Text(
+                          '${widget.checklistService.totalCollectedDocuments}',
+                          style: textTheme.titleSmall?.copyWith(
+                            color: isDark
+                                ? AppColors.tealBright
+                                : AppColors.navyPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Divider(),
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: 4,
+                      ),
+                      leading: _IconBadge(
                         icon: Icons.storage_rounded,
                         color: isDark
                             ? AppColors.tealBright
@@ -224,7 +272,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       title: Text('Storage Mode', style: textTheme.titleSmall),
                       subtitle: Text(
-                        'In-memory starter data (ready for local DB)',
+                        'Checklists saved on device via SharedPreferences',
                         style: textTheme.bodySmall,
                       ),
                     ),
