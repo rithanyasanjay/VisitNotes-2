@@ -4,12 +4,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/visit_appointment.dart';
+import 'database_service.dart';
 
 class AppointmentsService extends ChangeNotifier {
-  AppointmentsService() : _appointments = _seedAppointments();
+  AppointmentsService({AppDatabase? database})
+      : _db = database ?? AppDatabase.instance,
+        _appointments = _seedAppointments();
 
-  static const String _storageKey = 'visit_notes_appointments_v1';
+  static const String _legacyStorageKey = 'visit_notes_appointments_v1';
+  static const String _metaSeededKey = 'seeded_appointments';
 
+  final AppDatabase _db;
   final List<VisitAppointment> _appointments;
   bool _isLoaded = false;
 
@@ -37,37 +42,52 @@ class AppointmentsService extends ChangeNotifier {
 
   Future<void> load() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_storageKey);
-      if (raw != null && raw.isNotEmpty) {
-        final decoded = jsonDecode(raw);
-        if (decoded is List) {
-          final loaded = decoded
-              .whereType<Map<String, dynamic>>()
-              .map(VisitAppointment.fromJson)
-              .toList();
-          _appointments
-            ..clear()
-            ..addAll(loaded);
+      final seeded = await _db.getMeta(_metaSeededKey);
+      if (seeded == '1') {
+        final stored = await _db.getAllAppointments();
+        _appointments
+          ..clear()
+          ..addAll(stored);
+      } else {
+        // Migrate legacy SharedPreferences appointments into SQLite once.
+        final prefs = await SharedPreferences.getInstance();
+        final raw = prefs.getString(_legacyStorageKey);
+        if (raw != null && raw.isNotEmpty) {
+          final decoded = jsonDecode(raw);
+          if (decoded is List) {
+            final migrated = decoded
+                .whereType<Map<String, dynamic>>()
+                .map(VisitAppointment.fromJson)
+                .toList();
+            _appointments
+              ..clear()
+              ..addAll(migrated);
+          }
         }
+        await _db.replaceAllAppointments(_appointments);
+        await _db.setMeta(_metaSeededKey, '1');
       }
     } catch (_) {
-      // Keep in-memory seed appointments if local storage is unavailable.
+      // Keep in-memory seed appointments if SQLite is unavailable.
     } finally {
       _isLoaded = true;
       notifyListeners();
     }
   }
 
-  Future<bool> _persist() async {
+  Future<void> _persistUpsert(VisitAppointment appointment) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final encoded =
-          jsonEncode(_appointments.map((item) => item.toJson()).toList());
-      await prefs.setString(_storageKey, encoded);
-      return true;
+      await _db.upsertAppointment(appointment);
     } catch (_) {
-      return false;
+      // Keep in-memory state when SQLite is unavailable.
+    }
+  }
+
+  Future<void> _persistDelete(String id) async {
+    try {
+      await _db.deleteAppointment(id);
+    } catch (_) {
+      // Keep in-memory state when SQLite is unavailable.
     }
   }
 
@@ -96,7 +116,7 @@ class AppointmentsService extends ChangeNotifier {
     );
     _appointments.insert(0, appointment);
     notifyListeners();
-    _persist();
+    _persistUpsert(appointment);
     return appointment;
   }
 
@@ -130,7 +150,7 @@ class AppointmentsService extends ChangeNotifier {
     );
     _appointments[index] = updated;
     notifyListeners();
-    _persist();
+    _persistUpsert(updated);
     return updated;
   }
 
@@ -138,24 +158,26 @@ class AppointmentsService extends ChangeNotifier {
     final index = _appointments.indexWhere((item) => item.id == id);
     if (index == -1) return;
     final item = _appointments[index];
-    _appointments[index] = item.copyWith(isCompleted: !item.isCompleted);
+    final updated = item.copyWith(isCompleted: !item.isCompleted);
+    _appointments[index] = updated;
     notifyListeners();
-    _persist();
+    _persistUpsert(updated);
   }
 
   void toggleReminder(String id) {
     final index = _appointments.indexWhere((item) => item.id == id);
     if (index == -1) return;
     final item = _appointments[index];
-    _appointments[index] = item.copyWith(reminderEnabled: !item.reminderEnabled);
+    final updated = item.copyWith(reminderEnabled: !item.reminderEnabled);
+    _appointments[index] = updated;
     notifyListeners();
-    _persist();
+    _persistUpsert(updated);
   }
 
   void deleteAppointment(String id) {
     _appointments.removeWhere((item) => item.id == id);
     notifyListeners();
-    _persist();
+    _persistDelete(id);
   }
 
   static List<VisitAppointment> _seedAppointments() {

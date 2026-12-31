@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/utils/form_validators.dart';
+import 'database_service.dart';
 
 class AppLanguageOption {
   const AppLanguageOption({
@@ -69,40 +70,141 @@ class AuthResult {
 
 class _StoredAccount {
   _StoredAccount({
+    required this.id,
     required this.user,
     required this.passwordDigest,
   });
 
+  final String id;
   AuthUser user;
   final String passwordDigest;
+
+  StoredUserRecord toRecord({required bool isActive}) => StoredUserRecord(
+        id: id,
+        fullName: user.fullName,
+        email: user.email,
+        mobileNumber: user.mobileNumber,
+        passwordDigest: passwordDigest,
+        avatarPresetIndex: user.avatarPresetIndex,
+        createdAt: user.createdAt,
+        isActive: isActive,
+      );
 }
 
-/// Local demo authentication & profile manager for Visit Notes 2.0.
-/// Stores hashed credentials in memory only; connect to a secure backend
+/// Local authentication & profile manager for Visit Notes 2.0.
+/// Permanently saves registered user profiles, avatars, and the active session
+/// in the local SQLite database ([AppDatabase]). Connect to a secure backend
 /// before shipping multi-user production authentication.
 class AuthService extends ChangeNotifier {
+  AuthService({AppDatabase? database})
+      : _db = database ?? AppDatabase.instance;
+
+  static const String _metaSelectedLanguage = 'selected_language';
+
   static const List<AppLanguageOption> supportedLanguages = [
     AppLanguageOption(name: 'English', nativeName: 'English', code: 'en'),
     AppLanguageOption(name: 'Tamil', nativeName: 'தமிழ்', code: 'ta'),
   ];
 
+  final AppDatabase _db;
   final List<_StoredAccount> _accounts = [];
   AuthUser? _currentUser;
+  String? _activeAccountId;
   String _selectedLanguage = 'English';
+  bool _isLoaded = false;
 
   AuthUser? get currentUser => _currentUser;
   bool get isSignedIn => _currentUser != null;
   String get selectedLanguage => _selectedLanguage;
+  bool get isLoaded => _isLoaded;
+  int get profileCount => _accounts.length;
 
   AppLanguageOption get selectedLanguageOption => supportedLanguages.firstWhere(
         (lang) => lang.name == _selectedLanguage,
         orElse: () => supportedLanguages.first,
       );
 
+  Future<void> load() async {
+    try {
+      final records = await _db.getAllUsers();
+      _accounts.clear();
+      _currentUser = null;
+      _activeAccountId = null;
+
+      for (final record in records) {
+        final user = AuthUser(
+          fullName: record.fullName,
+          email: record.email,
+          mobileNumber: record.mobileNumber,
+          createdAt: record.createdAt,
+          avatarPresetIndex: record.avatarPresetIndex,
+        );
+        final account = _StoredAccount(
+          id: record.id,
+          user: user,
+          passwordDigest: record.passwordDigest,
+        );
+        _accounts.add(account);
+        if (record.isActive) {
+          _currentUser = user;
+          _activeAccountId = record.id;
+        }
+      }
+
+      final savedLang = await _db.getMeta(_metaSelectedLanguage);
+      if (savedLang != null &&
+          supportedLanguages.any((lang) => lang.name == savedLang)) {
+        _selectedLanguage = savedLang;
+      }
+    } catch (_) {
+      // Keep in-memory state if SQLite is unavailable (e.g. widget tests).
+    } finally {
+      _isLoaded = true;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _persistUpsert(_StoredAccount account,
+      {required bool isActive}) async {
+    try {
+      await _db.upsertUser(account.toRecord(isActive: isActive));
+      if (isActive) {
+        await _db.setActiveUser(account.id);
+      }
+    } catch (_) {
+      // Ignore persistence failures in restricted test environments.
+    }
+  }
+
+  Future<void> _persistSetActive(String accountId) async {
+    try {
+      await _db.setActiveUser(accountId);
+    } catch (_) {
+      // Ignore persistence failures in restricted test environments.
+    }
+  }
+
+  Future<void> _persistClearActive() async {
+    try {
+      await _db.clearActiveUser();
+    } catch (_) {
+      // Ignore persistence failures in restricted test environments.
+    }
+  }
+
+  Future<void> _persistLanguage(String languageName) async {
+    try {
+      await _db.setMeta(_metaSelectedLanguage, languageName);
+    } catch (_) {
+      // Ignore persistence failures in restricted test environments.
+    }
+  }
+
   void setLanguage(String languageName) {
     if (_selectedLanguage == languageName) return;
     _selectedLanguage = languageName;
     notifyListeners();
+    _persistLanguage(languageName);
   }
 
   String _digest(String rawPassword, String emailKey) {
@@ -163,14 +265,16 @@ class AuthService extends ChangeNotifier {
       createdAt: DateTime.now(),
     );
 
-    _accounts.add(
-      _StoredAccount(
-        user: user,
-        passwordDigest: _digest(password, cleanEmail),
-      ),
+    final account = _StoredAccount(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      user: user,
+      passwordDigest: _digest(password, cleanEmail),
     );
+    _accounts.add(account);
     _currentUser = user;
+    _activeAccountId = account.id;
     notifyListeners();
+    _persistUpsert(account, isActive: true);
 
     return AuthResult(
       success: true,
@@ -200,7 +304,9 @@ class AuthService extends ChangeNotifier {
     }
 
     _currentUser = account.user;
+    _activeAccountId = account.id;
     notifyListeners();
+    _persistSetActive(account.id);
 
     return AuthResult(
       success: true,
@@ -226,10 +332,16 @@ class AuthService extends ChangeNotifier {
     final cleanEmail = email.trim().toLowerCase();
     final cleanMobile = FormValidators.normalizeMobile(mobileNumber);
 
+    _StoredAccount? target;
     for (final account in _accounts) {
-      final isSelf = account.user.email == current.email &&
-          account.user.createdAt == current.createdAt;
-      if (isSelf) continue;
+      final isSelf = _activeAccountId != null
+          ? account.id == _activeAccountId
+          : (account.user.email == current.email &&
+              account.user.createdAt == current.createdAt);
+      if (isSelf) {
+        target = account;
+        continue;
+      }
 
       if (account.user.email.toLowerCase() == cleanEmail) {
         return const AuthResult(
@@ -252,12 +364,9 @@ class AuthService extends ChangeNotifier {
       avatarPresetIndex: avatarPresetIndex,
     );
 
-    for (final account in _accounts) {
-      if (account.user.email == current.email &&
-          account.user.createdAt == current.createdAt) {
-        account.user = updated;
-        break;
-      }
+    if (target != null) {
+      target.user = updated;
+      _persistUpsert(target, isActive: true);
     }
 
     _currentUser = updated;
@@ -274,9 +383,13 @@ class AuthService extends ChangeNotifier {
     if (current == null) return;
     final updated = current.copyWith(avatarPresetIndex: presetIndex);
     for (final account in _accounts) {
-      if (account.user.email == current.email &&
-          account.user.createdAt == current.createdAt) {
+      final isSelf = _activeAccountId != null
+          ? account.id == _activeAccountId
+          : (account.user.email == current.email &&
+              account.user.createdAt == current.createdAt);
+      if (isSelf) {
         account.user = updated;
+        _persistUpsert(account, isActive: true);
         break;
       }
     }
@@ -299,7 +412,9 @@ class AuthService extends ChangeNotifier {
   void logout() {
     if (_currentUser == null) return;
     _currentUser = null;
+    _activeAccountId = null;
     notifyListeners();
+    _persistClearActive();
   }
 
   String _maskEmail(String email) {

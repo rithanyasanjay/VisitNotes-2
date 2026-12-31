@@ -7,6 +7,7 @@ import 'routes/app_routes.dart';
 import 'services/accessibility_service.dart';
 import 'services/appointments_service.dart';
 import 'services/auth_service.dart';
+import 'services/database_service.dart';
 import 'services/document_checklist_service.dart';
 import 'services/favorites_service.dart';
 import 'services/guide_progress_service.dart';
@@ -37,11 +38,19 @@ class _VisitNotesAppState extends State<VisitNotesApp> {
     super.initState();
     _accessibilityService.load();
     _localizationService.load();
-    _notesService.load();
     _checklistService.load();
-    _favoritesService.load();
-    _appointmentsService.load();
-    _notificationsService.load();
+    _loadDatabase();
+  }
+
+  Future<void> _loadDatabase() async {
+    await AppDatabase.instance.initialize();
+    await Future.wait([
+      _authService.load(),
+      _favoritesService.load(),
+      _notesService.load(),
+      _appointmentsService.load(),
+      _notificationsService.load(),
+    ]);
   }
 
   @override

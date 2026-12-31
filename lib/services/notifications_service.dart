@@ -4,12 +4,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/app_notification.dart';
+import 'database_service.dart';
 
 class NotificationsService extends ChangeNotifier {
-  NotificationsService() : _items = _seedNotifications();
+  NotificationsService({AppDatabase? database})
+      : _db = database ?? AppDatabase.instance,
+        _items = _seedNotifications();
 
-  static const String _storageKey = 'visit_notes_notifications_v1';
+  static const String _legacyStorageKey = 'visit_notes_notifications_v1';
+  static const String _metaSeededKey = 'seeded_notifications';
 
+  final AppDatabase _db;
   final List<AppNotification> _items;
   bool _isLoaded = false;
 
@@ -31,36 +36,76 @@ class NotificationsService extends ChangeNotifier {
 
   Future<void> load() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_storageKey);
-      if (raw != null && raw.isNotEmpty) {
-        final decoded = jsonDecode(raw);
-        if (decoded is List) {
-          final loaded = decoded
-              .whereType<Map<String, dynamic>>()
-              .map(AppNotification.fromJson)
-              .toList();
-          _items
-            ..clear()
-            ..addAll(loaded);
+      final seeded = await _db.getMeta(_metaSeededKey);
+      if (seeded == '1') {
+        final stored = await _db.getAllNotifications();
+        _items
+          ..clear()
+          ..addAll(stored);
+      } else {
+        // Migrate legacy SharedPreferences notifications into SQLite once.
+        final prefs = await SharedPreferences.getInstance();
+        final raw = prefs.getString(_legacyStorageKey);
+        if (raw != null && raw.isNotEmpty) {
+          final decoded = jsonDecode(raw);
+          if (decoded is List) {
+            final migrated = decoded
+                .whereType<Map<String, dynamic>>()
+                .map(AppNotification.fromJson)
+                .toList();
+            _items
+              ..clear()
+              ..addAll(migrated);
+          }
         }
+        await _db.replaceAllNotifications(_items);
+        await _db.setMeta(_metaSeededKey, '1');
       }
     } catch (_) {
-      // Keep in-memory seed notifications if local storage is unavailable.
+      // Keep in-memory seed notifications if SQLite is unavailable.
     } finally {
       _isLoaded = true;
       notifyListeners();
     }
   }
 
-  Future<bool> _persist() async {
+  Future<void> _persistUpsert(AppNotification item) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final encoded = jsonEncode(_items.map((item) => item.toJson()).toList());
-      await prefs.setString(_storageKey, encoded);
-      return true;
+      await _db.upsertNotification(item);
     } catch (_) {
-      return false;
+      // Keep in-memory state when SQLite is unavailable.
+    }
+  }
+
+  Future<void> _persistMarkAllRead() async {
+    try {
+      await _db.markAllNotificationsRead();
+    } catch (_) {
+      // Keep in-memory state when SQLite is unavailable.
+    }
+  }
+
+  Future<void> _persistDelete(String id) async {
+    try {
+      await _db.deleteNotification(id);
+    } catch (_) {
+      // Keep in-memory state when SQLite is unavailable.
+    }
+  }
+
+  Future<void> _persistClearAll() async {
+    try {
+      await _db.clearNotifications();
+    } catch (_) {
+      // Keep in-memory state when SQLite is unavailable.
+    }
+  }
+
+  Future<void> _persistReplaceAll(List<AppNotification> items) async {
+    try {
+      await _db.replaceAllNotifications(items);
+    } catch (_) {
+      // Keep in-memory state when SQLite is unavailable.
     }
   }
 
@@ -71,37 +116,37 @@ class NotificationsService extends ChangeNotifier {
     String? categoryLabel,
     String? actionLabel,
   }) {
-    _items.insert(
-      0,
-      AppNotification(
-        id: DateTime.now().microsecondsSinceEpoch.toString(),
-        title: title.trim(),
-        message: message.trim(),
-        type: type,
-        timestamp: DateTime.now(),
-        categoryLabel: categoryLabel,
-        actionLabel: actionLabel,
-      ),
+    final item = AppNotification(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      title: title.trim(),
+      message: message.trim(),
+      type: type,
+      timestamp: DateTime.now(),
+      categoryLabel: categoryLabel,
+      actionLabel: actionLabel,
     );
+    _items.insert(0, item);
     notifyListeners();
-    _persist();
+    _persistUpsert(item);
   }
 
   void markAsRead(String id) {
     final index = _items.indexWhere((item) => item.id == id);
     if (index == -1 || _items[index].isRead) return;
-    _items[index] = _items[index].copyWith(isRead: true);
+    final updated = _items[index].copyWith(isRead: true);
+    _items[index] = updated;
     notifyListeners();
-    _persist();
+    _persistUpsert(updated);
   }
 
   void toggleRead(String id) {
     final index = _items.indexWhere((item) => item.id == id);
     if (index == -1) return;
     final item = _items[index];
-    _items[index] = item.copyWith(isRead: !item.isRead);
+    final updated = item.copyWith(isRead: !item.isRead);
+    _items[index] = updated;
     notifyListeners();
-    _persist();
+    _persistUpsert(updated);
   }
 
   void markAllRead() {
@@ -114,7 +159,7 @@ class NotificationsService extends ChangeNotifier {
     }
     if (!changed) return;
     notifyListeners();
-    _persist();
+    _persistMarkAllRead();
   }
 
   AppNotification? deleteNotification(String id) {
@@ -122,7 +167,7 @@ class NotificationsService extends ChangeNotifier {
     if (index == -1) return null;
     final removed = _items.removeAt(index);
     notifyListeners();
-    _persist();
+    _persistDelete(id);
     return removed;
   }
 
@@ -130,14 +175,14 @@ class NotificationsService extends ChangeNotifier {
     if (_items.any((existing) => existing.id == item.id)) return;
     _items.add(item);
     notifyListeners();
-    _persist();
+    _persistUpsert(item);
   }
 
   void clearAll() {
     if (_items.isEmpty) return;
     _items.clear();
     notifyListeners();
-    _persist();
+    _persistClearAll();
   }
 
   void restoreDefaults() {
@@ -145,7 +190,7 @@ class NotificationsService extends ChangeNotifier {
       ..clear()
       ..addAll(_seedNotifications());
     notifyListeners();
-    _persist();
+    _persistReplaceAll(_items);
   }
 
   static List<AppNotification> _seedNotifications() {

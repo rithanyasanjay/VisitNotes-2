@@ -559,10 +559,10 @@ class AppStrings {
       _t('Saved Visit Notes', 'சேமித்த பயணக் குறிப்புகள்');
   String get documentsCollected =>
       _t('Documents Collected', 'சேகரிக்கப்பட்ட ஆவணங்கள்');
-  String get storageMode => _t('Storage Mode', 'சேமிப்பக முறை');
+  String get storageMode => _t('SQLite Database', 'SQLite தரவுத்தளம்');
   String get storageModeSub => _t(
-        'Notes, checklists, alerts & language saved locally',
-        'குறிப்புகள், ஆவணங்கள், அறிவிப்புகள் & மொழி சேமிக்கப்பட்டது',
+        'Profiles, favourites, visit notes & reminders saved permanently',
+        'சுயவிவரங்கள், விருப்பங்கள், குறிப்புகள் & நினைவூட்டல்கள் நிரந்தரமாக சேமிக்கப்படும்',
       );
   String get packageId => _t('Package ID', 'தொகுப்பு ID');
   String get change => _t('Change', 'மாற்று');

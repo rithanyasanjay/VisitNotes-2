@@ -4,12 +4,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/visit_note.dart';
+import 'database_service.dart';
 
 class VisitNotesService extends ChangeNotifier {
-  VisitNotesService() : _notes = _seedNotes();
+  VisitNotesService({AppDatabase? database})
+      : _db = database ?? AppDatabase.instance,
+        _notes = _seedNotes();
 
-  static const String _storageKey = 'visit_notes_entries_v1';
+  static const String _legacyStorageKey = 'visit_notes_entries_v1';
+  static const String _metaSeededKey = 'seeded_visit_notes';
 
+  final AppDatabase _db;
   final List<VisitNote> _notes;
   bool _isLoaded = false;
 
@@ -71,36 +76,52 @@ class VisitNotesService extends ChangeNotifier {
 
   Future<void> load() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_storageKey);
-      if (raw != null && raw.isNotEmpty) {
-        final decoded = jsonDecode(raw);
-        if (decoded is List) {
-          final loaded = decoded
-              .whereType<Map<String, dynamic>>()
-              .map(VisitNote.fromJson)
-              .toList();
-          _notes
-            ..clear()
-            ..addAll(loaded);
+      final seeded = await _db.getMeta(_metaSeededKey);
+      if (seeded == '1') {
+        final stored = await _db.getAllNotes();
+        _notes
+          ..clear()
+          ..addAll(stored);
+      } else {
+        // Migrate legacy SharedPreferences notes into SQLite once, else seed.
+        final prefs = await SharedPreferences.getInstance();
+        final raw = prefs.getString(_legacyStorageKey);
+        if (raw != null && raw.isNotEmpty) {
+          final decoded = jsonDecode(raw);
+          if (decoded is List) {
+            final migrated = decoded
+                .whereType<Map<String, dynamic>>()
+                .map(VisitNote.fromJson)
+                .toList();
+            _notes
+              ..clear()
+              ..addAll(migrated);
+          }
         }
+        await _db.replaceAllNotes(_notes);
+        await _db.setMeta(_metaSeededKey, '1');
       }
     } catch (_) {
-      // Keep in-memory seed notes if local storage is unavailable.
+      // Keep in-memory seed notes if SQLite is unavailable.
     } finally {
       _isLoaded = true;
       notifyListeners();
     }
   }
 
-  Future<bool> _persist() async {
+  Future<void> _persistUpsert(VisitNote note) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final encoded = jsonEncode(_notes.map((n) => n.toJson()).toList());
-      await prefs.setString(_storageKey, encoded);
-      return true;
+      await _db.upsertNote(note);
     } catch (_) {
-      return false;
+      // Keep in-memory state when SQLite is unavailable.
+    }
+  }
+
+  Future<void> _persistDelete(String id) async {
+    try {
+      await _db.deleteNote(id);
+    } catch (_) {
+      // Keep in-memory state when SQLite is unavailable.
     }
   }
 
@@ -129,7 +150,7 @@ class VisitNotesService extends ChangeNotifier {
     );
     _notes.insert(0, note);
     notifyListeners();
-    _persist();
+    _persistUpsert(note);
     return note;
   }
 
@@ -161,22 +182,23 @@ class VisitNotesService extends ChangeNotifier {
     );
     _notes[index] = updated;
     notifyListeners();
-    _persist();
+    _persistUpsert(updated);
     return updated;
   }
 
   void updateStatus(String id, VisitStatus status) {
     final index = _notes.indexWhere((note) => note.id == id);
     if (index == -1) return;
-    _notes[index] = _notes[index].copyWith(status: status);
+    final updated = _notes[index].copyWith(status: status);
+    _notes[index] = updated;
     notifyListeners();
-    _persist();
+    _persistUpsert(updated);
   }
 
   void deleteNote(String id) {
     _notes.removeWhere((note) => note.id == id);
     notifyListeners();
-    _persist();
+    _persistDelete(id);
   }
 
   static List<VisitNote> _seedNotes() {

@@ -616,6 +616,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         l10n.storageModeSub,
                         style: textTheme.bodySmall,
                       ),
+                      trailing: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? AppColors.darkSurfaceHigh
+                              : AppColors.tealSoft,
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                        ),
+                        child: Text(
+                          'SQLite',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: isDark
+                                ? AppColors.tealBright
+                                : AppColors.tealDark,
+                          ),
+                        ),
+                      ),
                     ),
                     const Divider(),
                     ListTile(

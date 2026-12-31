@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visit_notes_2/app.dart';
+import 'package:visit_notes_2/services/database_service.dart';
 
 void main() {
   setUp(() {
@@ -611,5 +612,59 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('100%'), findsOneWidget);
+  });
+
+  test('StoredUserRecord and DatabaseSummary serialize accurately for SQLite',
+      () {
+    final created = DateTime(2026, 12, 31, 10, 30);
+    final original = StoredUserRecord(
+      id: 'user-1',
+      fullName: 'Ananya Kumar',
+      email: 'Ananya@Example.com',
+      mobileNumber: '9876543210',
+      passwordDigest: 'abcd1234',
+      avatarPresetIndex: 2,
+      createdAt: created,
+      isActive: true,
+    );
+
+    final row = original.toRow();
+    expect(row['email'], 'ananya@example.com');
+    expect(row['is_active'], 1);
+
+    final restored = StoredUserRecord.fromRow(row);
+    expect(restored.id, 'user-1');
+    expect(restored.fullName, 'Ananya Kumar');
+    expect(restored.email, 'ananya@example.com');
+    expect(restored.mobileNumber, '9876543210');
+    expect(restored.avatarPresetIndex, 2);
+    expect(restored.createdAt, created);
+    expect(restored.isActive, isTrue);
+
+    const summary = DatabaseSummary(
+      profiles: 1,
+      favorites: 3,
+      notes: 4,
+      appointments: 4,
+      notifications: 6,
+    );
+    expect(summary.totalRecords, 18);
+    expect(AppDatabase.databaseName, 'visit_notes_2.db');
+  });
+
+  testWidgets('Settings displays SQLite Database status badge',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const VisitNotesApp());
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('SQLite Database'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('SQLite Database'), findsOneWidget);
+    expect(find.text('SQLite'), findsOneWidget);
   });
 }

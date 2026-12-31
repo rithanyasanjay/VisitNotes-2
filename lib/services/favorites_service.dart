@@ -2,11 +2,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/government_service.dart';
+import 'database_service.dart';
 import 'government_services_data.dart';
 
 class FavoritesService extends ChangeNotifier {
-  static const String _storageKey = 'visit_notes_favorite_services_v1';
+  FavoritesService({AppDatabase? database})
+      : _db = database ?? AppDatabase.instance;
 
+  static const String _legacyStorageKey = 'visit_notes_favorite_services_v1';
+  static const String _metaSeededKey = 'seeded_favorites';
+
+  final AppDatabase _db;
   final List<String> _favoriteIds = [];
   bool _isLoaded = false;
 
@@ -31,28 +37,29 @@ class FavoritesService extends ChangeNotifier {
 
   Future<void> load() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final saved = prefs.getStringList(_storageKey);
-      if (saved != null) {
+      final seeded = await _db.getMeta(_metaSeededKey);
+      if (seeded == '1') {
+        final savedIds = await _db.getFavoriteIds();
         _favoriteIds
           ..clear()
-          ..addAll(saved);
+          ..addAll(savedIds);
+      } else {
+        // Migrate any legacy SharedPreferences favourites into SQLite once.
+        final prefs = await SharedPreferences.getInstance();
+        final legacy = prefs.getStringList(_legacyStorageKey);
+        if (legacy != null && legacy.isNotEmpty) {
+          _favoriteIds
+            ..clear()
+            ..addAll(legacy);
+          await _db.replaceFavorites(legacy);
+        }
+        await _db.setMeta(_metaSeededKey, '1');
       }
     } catch (_) {
-      // Keep in-memory state if local storage is unavailable.
+      // Keep in-memory state if SQLite is unavailable (e.g. widget tests).
     } finally {
       _isLoaded = true;
       notifyListeners();
-    }
-  }
-
-  Future<bool> _persist() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setStringList(_storageKey, _favoriteIds);
-      return true;
-    } catch (_) {
-      return false;
     }
   }
 
@@ -65,7 +72,15 @@ class FavoritesService extends ChangeNotifier {
       _favoriteIds.remove(serviceId);
     }
     notifyListeners();
-    await _persist();
+    try {
+      if (nowFavorite) {
+        await _db.addFavorite(serviceId);
+      } else {
+        await _db.removeFavorite(serviceId);
+      }
+    } catch (_) {
+      // Keep in-memory state when SQLite is unavailable.
+    }
     return nowFavorite;
   }
 
@@ -73,19 +88,31 @@ class FavoritesService extends ChangeNotifier {
     if (_favoriteIds.contains(serviceId)) return;
     _favoriteIds.insert(0, serviceId);
     notifyListeners();
-    await _persist();
+    try {
+      await _db.addFavorite(serviceId);
+    } catch (_) {
+      // Keep in-memory state when SQLite is unavailable.
+    }
   }
 
   Future<void> removeFavorite(String serviceId) async {
     if (!_favoriteIds.remove(serviceId)) return;
     notifyListeners();
-    await _persist();
+    try {
+      await _db.removeFavorite(serviceId);
+    } catch (_) {
+      // Keep in-memory state when SQLite is unavailable.
+    }
   }
 
   Future<void> clearAll() async {
     if (_favoriteIds.isEmpty) return;
     _favoriteIds.clear();
     notifyListeners();
-    await _persist();
+    try {
+      await _db.clearFavorites();
+    } catch (_) {
+      // Keep in-memory state when SQLite is unavailable.
+    }
   }
 }
