@@ -21,7 +21,10 @@ import '../screens/services/document_checklist_screen.dart';
 import '../screens/services/saved_services_screen.dart';
 import '../screens/services/search_services_screen.dart';
 import '../screens/services/service_detail_screen.dart';
+import '../screens/settings/about_screen.dart';
 import '../screens/settings/accessibility_settings_screen.dart';
+import '../screens/settings/privacy_policy_screen.dart';
+import '../screens/splash/splash_screen.dart';
 import '../services/accessibility_service.dart';
 import '../services/appointments_service.dart';
 import '../services/auth_service.dart';
@@ -42,6 +45,7 @@ class SearchServicesArgs {
 }
 
 abstract final class AppRoutes {
+  static const String splash = '/splash';
   static const String home = '/';
   static const String noteDetail = '/note-detail';
   static const String createNote = '/create-note';
@@ -61,6 +65,8 @@ abstract final class AppRoutes {
   static const String appointmentForm = '/appointment-form';
   static const String notifications = '/notifications';
   static const String accessibility = '/accessibility';
+  static const String about = '/about';
+  static const String privacyPolicy = '/privacy-policy';
 
   static Route<dynamic> onGenerateRoute(
     RouteSettings settings, {
@@ -76,6 +82,11 @@ abstract final class AppRoutes {
     required ValueChanged<bool> onThemeChanged,
   }) {
     switch (settings.name) {
+      case splash:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const SplashScreen(),
+        );
       case home:
         return MaterialPageRoute<void>(
           settings: settings,
@@ -255,6 +266,16 @@ abstract final class AppRoutes {
           builder: (_) => AccessibilitySettingsScreen(
             accessibilityService: accessibilityService,
           ),
+        );
+      case about:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const AboutScreen(),
+        );
+      case privacyPolicy:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const PrivacyPolicyScreen(),
         );
       default:
         return MaterialPageRoute<void>(

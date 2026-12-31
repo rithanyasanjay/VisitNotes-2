@@ -659,6 +659,73 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ],
                 ),
               ),
+              const SizedBox(height: AppSpacing.lg),
+              SectionHeader(title: l10n.legalAndLinks),
+              const SizedBox(height: AppSpacing.sm + 4),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colorScheme.surface,
+                  borderRadius: BorderRadius.circular(AppRadii.lg),
+                  border: Border.all(
+                    color:
+                        isDark ? AppColors.darkBorder : AppColors.borderLight,
+                  ),
+                  boxShadow: AppShadows.softCard(isDark: isDark),
+                ),
+                child: Column(
+                  children: [
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: 4,
+                      ),
+                      onTap: () =>
+                          Navigator.of(context).pushNamed(AppRoutes.about),
+                      leading: _IconBadge(
+                        icon: Icons.info_rounded,
+                        color: isDark
+                            ? AppColors.tealBright
+                            : AppColors.navyPrimary,
+                        isDark: isDark,
+                      ),
+                      title: Text(
+                        l10n.aboutAppTitle,
+                        style: textTheme.titleSmall,
+                      ),
+                      subtitle: Text(
+                        l10n.aboutAppSub,
+                        style: textTheme.bodySmall,
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                    ),
+                    const Divider(),
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: 4,
+                      ),
+                      onTap: () => Navigator.of(context)
+                          .pushNamed(AppRoutes.privacyPolicy),
+                      leading: _IconBadge(
+                        icon: Icons.privacy_tip_rounded,
+                        color: isDark
+                            ? AppColors.tealBright
+                            : AppColors.tealPrimary,
+                        isDark: isDark,
+                      ),
+                      title: Text(
+                        l10n.privacyPolicyTitle,
+                        style: textTheme.titleSmall,
+                      ),
+                      subtitle: Text(
+                        l10n.privacyPolicySub,
+                        style: textTheme.bodySmall,
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                    ),
+                  ],
+                ),
+              ),
             ],
           );
         },

@@ -15,7 +15,12 @@ import 'services/notifications_service.dart';
 import 'services/visit_notes_service.dart';
 
 class VisitNotesApp extends StatefulWidget {
-  const VisitNotesApp({super.key});
+  const VisitNotesApp({
+    super.key,
+    this.showSplash = false,
+  });
+
+  final bool showSplash;
 
   @override
   State<VisitNotesApp> createState() => _VisitNotesAppState();
@@ -105,7 +110,8 @@ class _VisitNotesAppState extends State<VisitNotesApp> {
                   child: child ?? const SizedBox.shrink(),
                 );
               },
-              initialRoute: AppRoutes.home,
+              initialRoute:
+                  widget.showSplash ? AppRoutes.splash : AppRoutes.home,
               onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(
                 settings,
                 notesService: _notesService,

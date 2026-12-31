@@ -837,4 +837,56 @@ void main() {
 
     expect(find.text('Sample Large Button • 100%'), findsOneWidget);
   });
+
+  testWidgets('Splash screen displays branding and transitions to home',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const VisitNotesApp(showSplash: true));
+    await tester.pump(const Duration(milliseconds: 150));
+
+    expect(find.text('Visit Notes 2.0'), findsOneWidget);
+    expect(find.text('v2.0.0'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 1600));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Service Categories'), findsOneWidget);
+  });
+
+  testWidgets('About and Privacy Policy pages open cleanly from Settings',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const VisitNotesApp());
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('About Visit Notes 2.0'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('About Visit Notes 2.0'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Key Highlights'), findsOneWidget);
+    expect(find.text('2.0.0 (Build 1)'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Privacy Policy'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Privacy Policy'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('100% On-Device Privacy'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('I Understand'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('I Understand'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('About Visit Notes 2.0'), findsOneWidget);
+  });
 }

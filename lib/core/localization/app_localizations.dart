@@ -637,4 +637,110 @@ class AppStrings {
         return sizeNormal;
     }
   }
+
+  // Splash, About & Privacy Policy
+  String get splashTagline => _t(
+        'Your smart guide for government services,\nvisit notes & reminders',
+        'அரசு சேவைகள், பயணக் குறிப்புகள் &\nநினைவூட்டல்களுக்கான உங்கள் துணை',
+      );
+  String get splashPreparing =>
+      _t('Preparing your local workspace...', 'உங்கள் தரவுகள் தயாராகிறது...');
+  String get aboutAppTitle =>
+      _t('About Visit Notes 2.0', 'Visit Notes 2.0 பற்றி');
+  String get aboutAppSub => _t(
+        'Version, features, database & disclaimer',
+        'பதிப்பு, அம்சங்கள், தரவுத்தளம் & தகவல்',
+      );
+  String get aboutHeroSummary => _t(
+        'A clean, accessible Android companion designed to help citizens organize government office visits, documents, guides, and reminders in one place.',
+        'அரசு அலுவலகப் பயணங்கள், ஆவணங்கள், வழிகாட்டிகள் மற்றும் நினைவூட்டல்களை ஒரே இடத்தில் ஒழுங்கமைக்க உதவும் எளிய ஆண்ட்ராய்டு செயலி.',
+      );
+  String get keyHighlights => _t('Key Highlights', 'முக்கிய அம்சங்கள்');
+  String get aboutFeatureServicesTitle =>
+      _t('8 Government Service Categories', '8 அரசு சேவை பிரிவுகள்');
+  String get aboutFeatureServicesSub => _t(
+        'Aadhaar, PAN, Certificates, Ration Card, Passport, Education, Employment, and Welfare Schemes.',
+        'ஆதார், பான், சான்றிதழ்கள், ரேஷன் அட்டை, பாஸ்போர்ட், கல்வி, வேலைவாய்ப்பு மற்றும் நலத்திட்டங்கள்.',
+      );
+  String get aboutFeatureGuidesTitle =>
+      _t('Step-by-Step Guides & Checklists', 'படிப்படியான வழிகாட்டி & பட்டியல்');
+  String get aboutFeatureGuidesSub => _t(
+        'Visual timelines, progress tracking, office directions, and interactive document checklists.',
+        'காலவரிசை, முன்னேற்றக் கண்காணிப்பு, அலுவலக வழிகள் மற்றும் ஆவணச் சரிபார்ப்புப் பட்டியல்.',
+      );
+  String get aboutFeatureDatabaseTitle =>
+      _t('Permanent Offline SQLite Storage', 'நிரந்தர ஆஃப்லைன் SQLite சேமிப்பு');
+  String get aboutFeatureDatabaseSub => _t(
+        'Profiles, favourites, visit notes, appointments, and notification history stay saved on your device.',
+        'சுயவிவரங்கள், விருப்பங்கள், குறிப்புகள், சந்திப்புகள் மற்றும் அறிவிப்புகள் உங்கள் சாதனத்தில் சேமிக்கப்படும்.',
+      );
+  String get aboutFeatureA11yTitle =>
+      _t('Bilingual & Accessible Design', 'இருமொழி & எளிய அணுகல்தன்மை');
+  String get aboutFeatureA11ySub => _t(
+        'Full English & Tamil support with adjustable font sizes, bold text, high contrast, and large buttons.',
+        'தமிழ் & ஆங்கிலம், மாற்றக்கூடிய எழுத்து அளவு, தடித்த எழுத்து, உயர் மாறுபாடு மற்றும் பெரிய பொத்தான்கள்.',
+      );
+  String get appInformation => _t('App Information', 'செயலி தகவல்');
+  String get versionLabel => _t('Version', 'பதிப்பு');
+  String get databaseEngineLabel => _t('Database Engine', 'தரவுத்தள இயந்திரம்');
+  String get platformLabel => _t('Platform', 'தளம்');
+  String get languagesLabel => _t('Languages', 'மொழிகள்');
+  String get legalAndLinks => _t('Legal & Settings', 'சட்டம் & அமைப்புகள்');
+  String get disclaimerTitle =>
+      _t('Independent Citizen App', 'சுயாதீன குடிமக்கள் செயலி');
+  String get disclaimerBody => _t(
+        'Visit Notes 2.0 is an independent personal organizer and reference guide. It is not affiliated with, endorsed by, or representing any government department or agency. Always verify latest rules, fees, and timings on official government portals.',
+        'Visit Notes 2.0 என்பது ஒரு சுயாதீன தனிப்பட்ட அமைப்பு மற்றும் வழிகாட்டி செயலி. இது எந்த அரசுத் துறையையும் சார்ந்தது அல்ல. சமீபத்திய விதிகள், கட்டணங்கள் மற்றும் நேரங்களை அதிகாரப்பூர்வ அரசு இணையதளங்களில் சரிபார்க்கவும்.',
+      );
+  String get privacyPolicyTitle => _t('Privacy Policy', 'தனியுரிமைக் கொள்கை');
+  String get privacyPolicySub => _t(
+        'How your data stays safe on this device',
+        'உங்கள் தரவு உங்கள் சாதனத்தில் எவ்வாறு பாதுகாக்கப்படுகிறது',
+      );
+  String get privacyBadgeTitle =>
+      _t('100% On-Device Privacy', '100% சாதனத் தனியுரிமை');
+  String get privacyLastUpdated =>
+      _t('Last updated: December 2026', 'கடைசி புதுப்பிப்பு: டிசம்பர் 2026');
+  String get privacyHeroBody => _t(
+        'Your personal visit notes, profiles, checklists, and reminders are stored directly inside your Android device. We do not sell, rent, or upload your personal data to external servers.',
+        'உங்கள் குறிப்புகள், சுயவிவரங்கள், ஆவணப் பட்டியல்கள் மற்றும் நினைவூட்டல்கள் உங்கள் சாதனத்திலேயே சேமிக்கப்படுகின்றன. உங்கள் தரவை நாங்கள் வெளிப்புற சேவையகங்களுக்குப் பகிர்வதில்லை.',
+      );
+  String get policySection1Title =>
+      _t('Information Stored Locally', 'சாதனத்தில் சேமிக்கப்படும் தரவு');
+  String get policySection1Body => _t(
+        'Visit Notes 2.0 stores user profiles, saved favourite services, office visit notes, document checklists, scheduled appointments, reminder history, language choice, and accessibility settings locally using SQLite (visit_notes_2.db) and SharedPreferences.',
+        'சுயவிவரங்கள், விருப்ப சேவைகள், பயணக் குறிப்புகள், ஆவணப் பட்டியல்கள், சந்திப்புகள், நினைவூட்டல்கள், மொழி மற்றும் அணுகல்தன்மை அமைப்புகள் SQLite மற்றும் SharedPreferences மூலம் சாதனத்திலேயே சேமிக்கப்படுகின்றன.',
+      );
+  String get policySection2Title =>
+      _t('No Ads or Third-Party Tracking', 'விளம்பரங்கள் அல்லது கண்காணிப்பு இல்லை');
+  String get policySection2Body => _t(
+        'This app does not include advertising SDKs, behavioral analytics trackers, or data brokers. We do not collect location history, contacts, SMS messages, or call logs.',
+        'இந்தச் செயலியில் விளம்பரங்கள், கண்காணிப்பு கருவிகள் அல்லது தரவு விற்பனை இல்லை. உங்கள் இருப்பிடம், தொடர்புகள் அல்லது செய்திகள் சேகரிக்கப்படுவதில்லை.',
+      );
+  String get policySection3Title =>
+      _t('Security & Local Backups', 'பாதுகாப்பு & உள்ளூர் காப்பு');
+  String get policySection3Body => _t(
+        'Android auto-backup is disabled in the manifest (allowBackup="false") so your local notes database is not silently copied to cloud backup buckets. Demo account passwords are stored only as local digests; do not reuse banking passwords.',
+        'பாதுகாப்புக்காக Android auto-backup முடக்கப்பட்டுள்ளது. உள்ளூர் கணக்கு கடவுச்சொற்கள் சாதனத்தில் சுருக்கமாக சேமிக்கப்படுகின்றன; முக்கிய வங்கிக் கடவுச்சொற்களைப் பயன்படுத்த வேண்டாம்.',
+      );
+  String get policySection4Title =>
+      _t('Your Data Control & Deletion', 'உங்கள் தரவுக் கட்டுப்பாடு & நீக்கம்');
+  String get policySection4Body => _t(
+        'You can edit or delete any visit note, appointment, favourite service, or notification inside the app at any time. To permanently remove all data, clear app storage from Android Settings or uninstall the app.',
+        'எந்தக் குறிப்பு, சந்திப்பு, விருப்ப சேவை அல்லது அறிவிப்பையும் எப்போது வேண்டுமானாலும் திருத்தலாம் அல்லது நீக்கலாம். அனைத்து தரவையும் நீக்க Android அமைப்புகளில் சேமிப்பகத்தை அழிக்கலாம்.',
+      );
+  String get policySection5Title =>
+      _t('Official Government Links', 'அதிகாரப்பூர்வ அரசு இணைப்புகள்');
+  String get policySection5Body => _t(
+        'Service detail pages reference official government websites for convenience. When you open an external link in your browser, that website operates under its own privacy policy and terms.',
+        'அதிகாரப்பூர்வ அரசு இணையதள இணைப்புகள் வசதிக்காக வழங்கப்படுகின்றன. வெளிப்புற இணையதளங்களைத் திறக்கும்போது அவற்றின் தனியுரிமைக் கொள்கை பொருந்தும்.',
+      );
+  String get policySection6Title =>
+      _t('Policy Updates & Contact', 'கொள்கை புதுப்பிப்புகள் & தொடர்பு');
+  String get policySection6Body => _t(
+        'If future versions add optional cloud sync or push notifications, this Privacy Policy will be updated before those features are enabled. For questions or feedback, review the repository documentation.',
+        'எதிர்காலப் பதிப்புகளில் கிளவுட் ஒத்திசைவு சேர்க்கப்பட்டால், இந்தத் தனியுரிமைக் கொள்கை புதுப்பிக்கப்படும்.',
+      );
+  String get acknowledgeAndClose =>
+      _t('I Understand', 'புரிந்தது');
 }
