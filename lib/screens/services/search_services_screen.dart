@@ -6,7 +6,6 @@ import '../../routes/app_routes.dart';
 import '../../services/government_services_data.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/section_header.dart';
-import '../../widgets/service_detail_sheet.dart';
 import '../../widgets/service_list_card.dart';
 
 class SearchServicesScreen extends StatefulWidget {
@@ -93,13 +92,9 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
 
   void _openServiceDetails(GovernmentService service) {
     _recordSearch(_searchController.text);
-    showServiceDetailSheet(
-      context: context,
-      service: service,
-      onStartVisitNote: () => Navigator.of(context).pushNamed(
-        AppRoutes.createNote,
-        arguments: service,
-      ),
+    Navigator.of(context).pushNamed(
+      AppRoutes.serviceDetail,
+      arguments: service,
     );
   }
 

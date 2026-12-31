@@ -5,7 +5,6 @@ import '../../models/government_service.dart';
 import '../../routes/app_routes.dart';
 import '../../services/government_services_data.dart';
 import '../../widgets/empty_state_view.dart';
-import '../../widgets/service_detail_sheet.dart';
 import '../../widgets/service_list_card.dart';
 
 class CategoryServicesScreen extends StatefulWidget {
@@ -30,13 +29,9 @@ class _CategoryServicesScreenState extends State<CategoryServicesScreen> {
   }
 
   void _openServiceDetails(GovernmentService service) {
-    showServiceDetailSheet(
-      context: context,
-      service: service,
-      onStartVisitNote: () => Navigator.of(context).pushNamed(
-        AppRoutes.createNote,
-        arguments: service,
-      ),
+    Navigator.of(context).pushNamed(
+      AppRoutes.serviceDetail,
+      arguments: service,
     );
   }
 

@@ -7,6 +7,7 @@ import '../screens/notes/create_note_screen.dart';
 import '../screens/notes/note_detail_screen.dart';
 import '../screens/services/category_services_screen.dart';
 import '../screens/services/search_services_screen.dart';
+import '../screens/services/service_detail_screen.dart';
 import '../services/visit_notes_service.dart';
 
 class SearchServicesArgs {
@@ -25,6 +26,7 @@ abstract final class AppRoutes {
   static const String createNote = '/create-note';
   static const String categoryServices = '/category-services';
   static const String searchServices = '/search-services';
+  static const String serviceDetail = '/service-detail';
 
   static Route<dynamic> onGenerateRoute(
     RouteSettings settings, {
@@ -78,6 +80,12 @@ abstract final class AppRoutes {
             initialQuery: args.initialQuery,
             initialCategoryId: args.initialCategoryId,
           ),
+        );
+      case serviceDetail:
+        final service = settings.arguments as GovernmentService;
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => ServiceDetailScreen(service: service),
         );
       default:
         return MaterialPageRoute<void>(

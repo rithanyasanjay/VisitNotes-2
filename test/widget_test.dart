@@ -82,4 +82,27 @@ void main() {
     expect(find.text('No matching services'), findsOneWidget);
     expect(find.text('Clear Filters'), findsOneWidget);
   });
+
+  testWidgets('Service detail page displays all required info sections',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const VisitNotesApp());
+
+    await tester.tap(find.text('Aadhaar'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Aadhaar Address & Demographic Update'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Service Description'), findsOneWidget);
+    expect(find.text('Eligibility'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Official Website'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Fees & Charges'), findsOneWidget);
+    expect(find.text('Official Website'), findsOneWidget);
+    expect(find.text('Start Visit Note'), findsOneWidget);
+  });
 }

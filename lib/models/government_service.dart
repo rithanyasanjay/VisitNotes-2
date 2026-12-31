@@ -31,6 +31,11 @@ class GovernmentService {
     required this.icon,
     required this.accentColor,
     required this.requiredDocuments,
+    required this.eligibility,
+    required this.applicationSteps,
+    required this.feeSummary,
+    required this.feeNotes,
+    required this.officialWebsite,
     this.isPopular = false,
   });
 
@@ -45,5 +50,10 @@ class GovernmentService {
   final IconData icon;
   final Color accentColor;
   final List<String> requiredDocuments;
+  final List<String> eligibility;
+  final List<String> applicationSteps;
+  final String feeSummary;
+  final String feeNotes;
+  final String officialWebsite;
   final bool isPopular;
 }

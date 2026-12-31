@@ -9,7 +9,6 @@ import '../../services/visit_notes_service.dart';
 import '../../widgets/app_logo.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/section_header.dart';
-import '../../widgets/service_detail_sheet.dart';
 import '../../widgets/service_list_card.dart';
 import '../../widgets/visit_note_card.dart';
 
@@ -41,13 +40,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openServiceDetails(GovernmentService service) {
-    showServiceDetailSheet(
-      context: context,
-      service: service,
-      onStartVisitNote: () => Navigator.of(context).pushNamed(
-        AppRoutes.createNote,
-        arguments: service,
-      ),
+    Navigator.of(context).pushNamed(
+      AppRoutes.serviceDetail,
+      arguments: service,
     );
   }
 
