@@ -1,0 +1,55 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/visit_note.dart';
+import '../screens/app_shell.dart';
+import '../screens/notes/create_note_screen.dart';
+import '../screens/notes/note_detail_screen.dart';
+import '../services/visit_notes_service.dart';
+
+abstract final class AppRoutes {
+  static const String home = '/';
+  static const String noteDetail = '/note-detail';
+  static const String createNote = '/create-note';
+
+  static Route<dynamic> onGenerateRoute(
+    RouteSettings settings, {
+    required VisitNotesService notesService,
+    required bool isDarkMode,
+    required ValueChanged<bool> onThemeChanged,
+  }) {
+    switch (settings.name) {
+      case home:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => AppShell(
+            notesService: notesService,
+            isDarkMode: isDarkMode,
+            onThemeChanged: onThemeChanged,
+          ),
+        );
+      case noteDetail:
+        final note = settings.arguments as VisitNote;
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => NoteDetailScreen(
+            noteId: note.id,
+            notesService: notesService,
+          ),
+        );
+      case createNote:
+        return MaterialPageRoute<VisitNote?>(
+          settings: settings,
+          builder: (_) => CreateNoteScreen(notesService: notesService),
+        );
+      default:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => AppShell(
+            notesService: notesService,
+            isDarkMode: isDarkMode,
+            onThemeChanged: onThemeChanged,
+          ),
+        );
+    }
+  }
+}
