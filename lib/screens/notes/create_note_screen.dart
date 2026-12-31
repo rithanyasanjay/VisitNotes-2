@@ -102,6 +102,7 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
       firstDate: DateTime(2020),
       lastDate: DateTime(2035),
     );
+    if (!mounted) return;
     if (picked != null) {
       setState(() => _selectedDate = picked);
     }

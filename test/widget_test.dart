@@ -2,7 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visit_notes_2/app.dart';
+import 'package:visit_notes_2/models/app_notification.dart';
+import 'package:visit_notes_2/models/visit_appointment.dart';
+import 'package:visit_notes_2/models/visit_note.dart';
+import 'package:visit_notes_2/services/appointments_service.dart';
+import 'package:visit_notes_2/services/auth_service.dart';
 import 'package:visit_notes_2/services/database_service.dart';
+import 'package:visit_notes_2/services/favorites_service.dart';
+import 'package:visit_notes_2/services/government_services_data.dart';
+import 'package:visit_notes_2/services/notifications_service.dart';
+import 'package:visit_notes_2/services/visit_notes_service.dart';
 
 void main() {
   setUp(() {
@@ -666,5 +675,166 @@ void main() {
     );
     expect(find.text('SQLite Database'), findsOneWidget);
     expect(find.text('SQLite'), findsOneWidget);
+  });
+
+  test('Search filtering, suggestions, sorting & empty results work accurately',
+      () {
+    final aadhaar = GovernmentServicesData.filter(query: 'aadhaar');
+    expect(aadhaar, isNotEmpty);
+    expect(
+      aadhaar.every(
+        (s) =>
+            s.title.toLowerCase().contains('aadhaar') ||
+            s.categoryLabel.toLowerCase().contains('aadhaar') ||
+            s.department.toLowerCase().contains('aadhaar'),
+      ),
+      isTrue,
+    );
+
+    final suggestions = GovernmentServicesData.suggestionsFor('pass');
+    expect(suggestions, isNotEmpty);
+
+    final sortedAsc = GovernmentServicesData.filter(
+      sortBy: ServiceSortOption.nameAsc,
+    );
+    for (var i = 1; i < sortedAsc.length; i++) {
+      expect(
+        sortedAsc[i - 1].title.compareTo(sortedAsc[i].title) <= 0,
+        isTrue,
+      );
+    }
+
+    final empty = GovernmentServicesData.filter(query: 'zzzz-no-such-service');
+    expect(empty, isEmpty);
+  });
+
+  test('Auth, favourites, notes, appointments & notifications CRUD works',
+      () async {
+    // Auth register, duplicate guard, login, edit profile, logout
+    final auth = AuthService();
+    final reg = auth.register(
+      fullName: 'Priya Nair',
+      email: 'priya@example.com',
+      mobileNumber: '9876543210',
+      password: 'Password123',
+    );
+    expect(reg.success, isTrue);
+    expect(auth.isSignedIn, isTrue);
+    expect(auth.profileCount, 1);
+
+    final dup = auth.register(
+      fullName: 'Priya Duplicate',
+      email: 'priya@example.com',
+      mobileNumber: '9123456789',
+      password: 'Password123',
+    );
+    expect(dup.success, isFalse);
+
+    final edit = auth.updateProfile(
+      fullName: 'Priya S. Nair',
+      email: 'priya.updated@example.com',
+      mobileNumber: '9876543210',
+      avatarPresetIndex: 3,
+    );
+    expect(edit.success, isTrue);
+    expect(auth.currentUser?.fullName, 'Priya S. Nair');
+
+    auth.logout();
+    expect(auth.isSignedIn, isFalse);
+    expect(
+      auth.login(identifier: 'priya.updated@example.com', password: 'wrong').success,
+      isFalse,
+    );
+    expect(
+      auth.login(identifier: '9876543210', password: 'Password123').success,
+      isTrue,
+    );
+
+    // Favorites toggle
+    final favs = FavoritesService();
+    final serviceId = GovernmentServicesData.services.first.id;
+    expect(await favs.toggleFavorite(serviceId), isTrue);
+    expect(favs.isFavorite(serviceId), isTrue);
+    expect(await favs.toggleFavorite(serviceId), isFalse);
+    expect(favs.count, 0);
+
+    // VisitNotes CRUD & JSON round-trip
+    final notes = VisitNotesService();
+    final startNotes = notes.totalCount;
+    final addedNote = notes.addNote(
+      title: 'Passport Verification',
+      clientName: 'PSK Office',
+      location: 'Counter 4',
+      category: 'Passport',
+      visitDate: DateTime(2026, 12, 31),
+      summary: 'Submit documents',
+      actionItems: const ['Passport', 'Aadhaar'],
+      additionalNotes: 'Arrive early',
+    );
+    expect(notes.totalCount, startNotes + 1);
+    final restoredNote = VisitNote.fromJson(addedNote.toJson());
+    expect(restoredNote.title, 'Passport Verification');
+    expect(restoredNote.actionItems, ['Passport', 'Aadhaar']);
+    notes.updateStatus(addedNote.id, VisitStatus.completed);
+    expect(notes.getById(addedNote.id)?.status, VisitStatus.completed);
+    notes.deleteNote(addedNote.id);
+    expect(notes.getById(addedNote.id), isNull);
+
+    // Appointments CRUD & JSON round-trip
+    final appts = AppointmentsService();
+    final startUpcoming = appts.upcomingCount;
+    final addedAppt = appts.addAppointment(
+      title: 'Ration Renewal',
+      officeName: 'Taluk Office',
+      location: 'Window 3',
+      category: 'Ration Card',
+      dateTime: DateTime(2027, 1, 5, 10, 0),
+      purpose: 'Address correction',
+      reminderEnabled: true,
+      reminderOption: ReminderOption.hour1,
+    );
+    expect(appts.upcomingCount, startUpcoming + 1);
+    final restoredAppt = VisitAppointment.fromJson(addedAppt.toJson());
+    expect(restoredAppt.reminderOption, ReminderOption.hour1);
+    appts.toggleCompleted(addedAppt.id);
+    expect(appts.upcomingCount, startUpcoming);
+    appts.deleteAppointment(addedAppt.id);
+
+    // Notifications read/unread/clear & JSON round-trip
+    final notifs = NotificationsService();
+    final unreadBefore = notifs.unreadCount;
+    notifs.addNotification(
+      title: 'Slot Reminder',
+      message: 'Bring originals tomorrow.',
+      type: NotificationType.reminder,
+    );
+    expect(notifs.unreadCount, unreadBefore + 1);
+    final firstNotif = notifs.items.first;
+    expect(AppNotification.fromJson(firstNotif.toJson()).title, 'Slot Reminder');
+    notifs.markAllRead();
+    expect(notifs.unreadCount, 0);
+    notifs.clearAll();
+    expect(notifs.totalCount, 0);
+  });
+
+  testWidgets('Accessibility Sample Large Button gives snackbar feedback',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const VisitNotesApp());
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Accessibility & Display'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Accessibility & Display'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Sample Large Button'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sample Large Button • 100%'), findsOneWidget);
   });
 }

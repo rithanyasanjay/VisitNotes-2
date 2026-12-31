@@ -124,7 +124,32 @@ class AppDatabase {
       fullPath,
       version: databaseVersion,
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
     );
+  }
+
+  Future<void> _createIndexes(Database db) async {
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_favorites_saved_at '
+      'ON $tableFavoriteServices (saved_at DESC)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_visit_notes_date '
+      'ON $tableVisitNotes (visit_date DESC)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_appointments_datetime '
+      'ON $tableAppointments (date_time ASC)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_notifications_timestamp '
+      'ON $tableNotifications (timestamp DESC)',
+    );
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    // Preserve existing user data across schema updates.
+    await _createIndexes(db);
   }
 
   Future<void> _onCreate(Database db, int version) async {
@@ -198,6 +223,8 @@ class AppDatabase {
         value TEXT NOT NULL
       )
     ''');
+
+    await _createIndexes(db);
   }
 
   /// Ensures the database file is created and initialized on startup.
@@ -213,17 +240,19 @@ class AppDatabase {
   Future<DatabaseSummary> getSummary() async {
     try {
       final db = await database;
-      final profiles = await _countRows(db, tableUserProfiles);
-      final favorites = await _countRows(db, tableFavoriteServices);
-      final notes = await _countRows(db, tableVisitNotes);
-      final appointments = await _countRows(db, tableAppointments);
-      final notifications = await _countRows(db, tableNotifications);
+      final counts = await Future.wait([
+        _countRows(db, tableUserProfiles),
+        _countRows(db, tableFavoriteServices),
+        _countRows(db, tableVisitNotes),
+        _countRows(db, tableAppointments),
+        _countRows(db, tableNotifications),
+      ]);
       return DatabaseSummary(
-        profiles: profiles,
-        favorites: favorites,
-        notes: notes,
-        appointments: appointments,
-        notifications: notifications,
+        profiles: counts[0],
+        favorites: counts[1],
+        notes: counts[2],
+        appointments: counts[3],
+        notifications: counts[4],
       );
     } catch (_) {
       return const DatabaseSummary();

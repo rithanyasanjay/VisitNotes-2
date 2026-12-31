@@ -108,6 +108,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
       firstDate: DateTime(2020),
       lastDate: DateTime(2035),
     );
+    if (!mounted) return;
     if (picked != null) {
       setState(() => _selectedDate = picked);
     }
@@ -118,6 +119,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
       context: context,
       initialTime: _selectedTime,
     );
+    if (!mounted) return;
     if (picked != null) {
       setState(() => _selectedTime = picked);
     }

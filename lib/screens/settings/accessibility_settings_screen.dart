@@ -154,7 +154,17 @@ class AccessibilitySettingsScreen extends StatelessWidget {
                       SizedBox(
                         width: double.infinity,
                         child: FilledButton.icon(
-                          onPressed: () {},
+                          onPressed: () {
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    '${l10n.sampleButton} • $percent%',
+                                  ),
+                                ),
+                              );
+                          },
                           style: FilledButton.styleFrom(
                             backgroundColor: AppColors.pureWhite,
                             foregroundColor: AppColors.navyPrimary,

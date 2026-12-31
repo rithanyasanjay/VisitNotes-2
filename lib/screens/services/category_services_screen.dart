@@ -28,6 +28,16 @@ class CategoryServicesScreen extends StatefulWidget {
 
 class _CategoryServicesScreenState extends State<CategoryServicesScreen> {
   final TextEditingController _searchController = TextEditingController();
+  late final Listenable _mergedServiceState;
+
+  @override
+  void initState() {
+    super.initState();
+    _mergedServiceState = Listenable.merge([
+      widget.checklistService,
+      widget.favoritesService,
+    ]);
+  }
 
   @override
   void dispose() {
@@ -89,10 +99,7 @@ class _CategoryServicesScreenState extends State<CategoryServicesScreen> {
         ),
       ),
       body: ListenableBuilder(
-        listenable: Listenable.merge([
-          widget.checklistService,
-          widget.favoritesService,
-        ]),
+        listenable: _mergedServiceState,
         builder: (context, _) => ListView(
           padding: AppSpacing.screenPadding,
           children: [

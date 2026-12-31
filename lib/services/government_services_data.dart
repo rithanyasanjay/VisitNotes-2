@@ -989,6 +989,17 @@ abstract final class GovernmentServicesData {
     return matches.take(6).toList();
   }
 
+  static final Map<String, String> _searchHaystackCache = {
+    for (final service in services)
+      service.id: [
+        service.title,
+        service.department,
+        service.categoryLabel,
+        service.officeLocation,
+        service.description,
+      ].join(' ').toLowerCase(),
+  };
+
   static List<GovernmentService> filter({
     String query = '',
     String? categoryId,
@@ -1012,13 +1023,8 @@ abstract final class GovernmentServicesData {
         return matchesCategory && matchesPopular && matchesTime;
       }
 
-      final haystack = [
-        service.title,
-        service.department,
-        service.categoryLabel,
-        service.officeLocation,
-        service.description,
-      ].join(' ').toLowerCase();
+      final haystack = _searchHaystackCache[service.id] ??
+          service.title.toLowerCase();
 
       final matchesQuery = tokens.every(haystack.contains);
       return matchesCategory && matchesPopular && matchesTime && matchesQuery;

@@ -33,18 +33,45 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
   static final List<String> _recentSearches = [];
 
   late final TextEditingController _searchController;
+  late final Listenable _mergedServiceState;
   final FocusNode _focusNode = FocusNode();
 
   String? _selectedCategoryId;
   bool _popularOnly = false;
   ServiceDurationFilter _durationFilter = ServiceDurationFilter.any;
   ServiceSortOption _sortBy = ServiceSortOption.relevance;
+  late List<String> _cachedSuggestions;
+  late List<GovernmentService> _cachedResults;
 
   @override
   void initState() {
     super.initState();
     _searchController = TextEditingController(text: widget.initialQuery);
+    _mergedServiceState = Listenable.merge([
+      widget.checklistService,
+      widget.favoritesService,
+    ]);
     _selectedCategoryId = widget.initialCategoryId;
+    _recomputeResults();
+  }
+
+  void _recomputeResults() {
+    final query = _searchController.text;
+    _cachedSuggestions = GovernmentServicesData.suggestionsFor(query);
+    _cachedResults = GovernmentServicesData.filter(
+      query: query,
+      categoryId: _selectedCategoryId,
+      popularOnly: _popularOnly,
+      duration: _durationFilter,
+      sortBy: _sortBy,
+    );
+  }
+
+  void _updateSearchState(VoidCallback fn) {
+    setState(() {
+      fn();
+      _recomputeResults();
+    });
   }
 
   @override
@@ -84,11 +111,11 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
     _searchController.selection = TextSelection.collapsed(offset: value.length);
     _recordSearch(value);
     _focusNode.unfocus();
-    setState(() {});
+    _updateSearchState(() {});
   }
 
   void _clearAllFilters() {
-    setState(() {
+    _updateSearchState(() {
       _searchController.clear();
       _selectedCategoryId = null;
       _popularOnly = false;
@@ -267,7 +294,7 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                         width: double.infinity,
                         child: FilledButton.icon(
                           onPressed: () {
-                            setState(() {
+                            _updateSearchState(() {
                               _popularOnly = draftPopular;
                               _durationFilter = draftDuration;
                               _sortBy = draftSort;
@@ -296,14 +323,8 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     final query = _searchController.text;
-    final suggestions = GovernmentServicesData.suggestionsFor(query);
-    final results = GovernmentServicesData.filter(
-      query: query,
-      categoryId: _selectedCategoryId,
-      popularOnly: _popularOnly,
-      duration: _durationFilter,
-      sortBy: _sortBy,
-    );
+    final suggestions = _cachedSuggestions;
+    final results = _cachedResults;
 
     final activeCount = _activeAdvancedFilterCount;
 
@@ -390,10 +411,10 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                   autofocus: widget.initialQuery.isEmpty &&
                       widget.initialCategoryId == null,
                   textInputAction: TextInputAction.search,
-                  onChanged: (_) => setState(() {}),
+                  onChanged: (_) => _updateSearchState(() {}),
                   onSubmitted: (value) {
                     _recordSearch(value);
-                    setState(() {});
+                    _updateSearchState(() {});
                   },
                   decoration: InputDecoration(
                     hintText: context.l10n.searchServicesHint,
@@ -405,7 +426,7 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                             icon: const Icon(Icons.close_rounded),
                             onPressed: () {
                               _searchController.clear();
-                              setState(() {});
+                              _updateSearchState(() {});
                             },
                           ),
                   ),
@@ -421,7 +442,7 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                         selected: _selectedCategoryId == null,
                         showCheckmark: false,
                         onSelected: (_) =>
-                            setState(() => _selectedCategoryId = null),
+                            _updateSearchState(() => _selectedCategoryId = null),
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       for (final category
@@ -442,7 +463,7 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                           selected: _selectedCategoryId == category.id,
                           showCheckmark: false,
                           onSelected: (selected) {
-                            setState(() {
+                            _updateSearchState(() {
                               _selectedCategoryId =
                                   selected ? category.id : null;
                             });
@@ -480,13 +501,13 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                           ),
                           label: const Text('Popular only'),
                           onDeleted: () =>
-                              setState(() => _popularOnly = false),
+                              _updateSearchState(() => _popularOnly = false),
                         ),
                       if (_durationFilter != ServiceDurationFilter.any)
                         InputChip(
                           avatar: const Icon(Icons.schedule_rounded, size: 15),
                           label: Text(_durationFilter.label),
-                          onDeleted: () => setState(
+                          onDeleted: () => _updateSearchState(
                             () => _durationFilter = ServiceDurationFilter.any,
                           ),
                         ),
@@ -494,7 +515,7 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                         InputChip(
                           avatar: const Icon(Icons.sort_rounded, size: 15),
                           label: Text(_sortBy.label),
-                          onDeleted: () => setState(
+                          onDeleted: () => _updateSearchState(
                             () => _sortBy = ServiceSortOption.relevance,
                           ),
                         ),
@@ -660,24 +681,26 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                     ),
                   ),
                 ] else
-                  for (int i = 0; i < results.length; i++) ...[
-                    ListenableBuilder(
-                      listenable: Listenable.merge([
-                        widget.checklistService,
-                        widget.favoritesService,
-                      ]),
-                      builder: (context, _) => ServiceListCard(
-                        service: results[i],
-                        collectedCount: widget.checklistService
-                            .collectedCountFor(results[i].id),
-                        isFavorite:
-                            widget.favoritesService.isFavorite(results[i].id),
-                        onToggleFavorite: () => _toggleFavorite(results[i]),
-                        onTap: () => _openServiceDetails(results[i]),
-                      ),
+                  ListenableBuilder(
+                    listenable: _mergedServiceState,
+                    builder: (context, _) => Column(
+                      children: [
+                        for (int i = 0; i < results.length; i++) ...[
+                          ServiceListCard(
+                            service: results[i],
+                            collectedCount: widget.checklistService
+                                .collectedCountFor(results[i].id),
+                            isFavorite: widget.favoritesService
+                                .isFavorite(results[i].id),
+                            onToggleFavorite: () => _toggleFavorite(results[i]),
+                            onTap: () => _openServiceDetails(results[i]),
+                          ),
+                          if (i != results.length - 1)
+                            const SizedBox(height: 12),
+                        ],
+                      ],
                     ),
-                    if (i != results.length - 1) const SizedBox(height: 12),
-                  ],
+                  ),
               ],
             ),
           ),
