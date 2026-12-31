@@ -1,11 +1,11 @@
 # Visit Notes 2.0
 
-Public office Visit Notes — a clean starter Android application built with **Flutter**, **Dart**, and **Material 3**, featuring a crisp **blue and white theme** and basic navigation.
+Public office Visit Notes — a clean starter Android application built with **Flutter**, **Dart**, and **Material 3**, featuring a premium **navy blue, white, and teal theme** and smooth navigation.
 
 ## Highlights
 
 - **Clean Project Structure:** Organized by `core/`, `models/`, `routes/`, `services/`, `widgets/`, and feature-grouped `screens/`.
-- **Material 3 Blue & White Theme:** Custom royal blue (`#1565C0`) and pure white (`#FFFFFF`) palette with an optional Dark Mode toggle in Settings.
+- **Navy Blue, White & Teal Material 3 Theme:** Deep navy (`#0B1F3A`), crisp pure white (`#FFFFFF`), and vibrant teal (`#0D9488`) accents with soft shadows, rounded cards, modern typography hierarchy, and a Dark Navy Mode toggle in Settings.
 - **Navigation Shell:** 4-tab Material 3 `NavigationBar` (**Home**, **Notes**, **Schedule**, **Settings**) using `IndexedStack` plus named routes for **Note Details** and **Create Note**.
 - **Interactive Starter Data:** In-memory `VisitNotesService` (`ChangeNotifier`) supporting creating notes, searching, filtering by status, toggling completion, and deleting notes.
 
@@ -41,7 +41,9 @@ visit_notes_2/
 │   │   └── visit_notes_service.dart
 │   ├── widgets/
 │   │   ├── empty_state_view.dart
+│   │   ├── section_header.dart
 │   │   ├── stat_summary_card.dart
+│   │   ├── status_badge.dart
 │   │   └── visit_note_card.dart
 │   ├── app.dart
 │   └── main.dart

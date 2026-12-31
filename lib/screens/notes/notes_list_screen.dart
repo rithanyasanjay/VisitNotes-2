@@ -33,9 +33,46 @@ class _NotesListScreenState extends State<NotesListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Visit Notes'),
+        actions: [
+          ListenableBuilder(
+            listenable: widget.notesService,
+            builder: (context, _) {
+              final count = widget.notesService.totalCount;
+              return Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.md),
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? AppColors.darkSurfaceHigh
+                          : AppColors.tealSoft,
+                      borderRadius: BorderRadius.circular(AppRadii.pill),
+                    ),
+                    child: Text(
+                      '$count ${count == 1 ? 'note' : 'notes'}',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: isDark
+                            ? AppColors.tealBright
+                            : AppColors.tealDark,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: ListenableBuilder(
         listenable: widget.notesService,
@@ -48,7 +85,7 @@ class _NotesListScreenState extends State<NotesListScreen> {
           return Column(
             children: [
               Container(
-                color: Theme.of(context).colorScheme.surface,
+                color: colorScheme.surface,
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.md,
                   AppSpacing.sm,
@@ -62,11 +99,11 @@ class _NotesListScreenState extends State<NotesListScreen> {
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
                         hintText: 'Search title, client, or location',
-                        prefixIcon: const Icon(Icons.search),
+                        prefixIcon: const Icon(Icons.search_rounded),
                         suffixIcon: _searchController.text.isEmpty
                             ? null
                             : IconButton(
-                                icon: const Icon(Icons.clear),
+                                icon: const Icon(Icons.close_rounded),
                                 onPressed: () {
                                   _searchController.clear();
                                   setState(() {});
@@ -74,15 +111,16 @@ class _NotesListScreenState extends State<NotesListScreen> {
                               ),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.sm + 4),
+                    const SizedBox(height: 12),
                     SizedBox(
-                      height: 38,
+                      height: 40,
                       child: ListView(
                         scrollDirection: Axis.horizontal,
                         children: [
                           FilterChip(
                             label: const Text('All'),
                             selected: _selectedStatus == null,
+                            showCheckmark: false,
                             onSelected: (_) =>
                                 setState(() => _selectedStatus = null),
                           ),
@@ -91,6 +129,7 @@ class _NotesListScreenState extends State<NotesListScreen> {
                             FilterChip(
                               label: Text(status.label),
                               selected: _selectedStatus == status,
+                              showCheckmark: false,
                               onSelected: (selected) {
                                 setState(() {
                                   _selectedStatus = selected ? status : null;
@@ -109,22 +148,18 @@ class _NotesListScreenState extends State<NotesListScreen> {
               Expanded(
                 child: filteredNotes.isEmpty
                     ? EmptyStateView(
-                        icon: Icons.search_off_outlined,
+                        icon: Icons.search_off_rounded,
                         title: 'No matching notes',
-                        message: 'Try another search term or add a new visit note.',
+                        message:
+                            'Try another search term or add a new visit note.',
                         actionLabel: 'Create Note',
                         onAction: widget.onNewNote,
                       )
                     : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.md,
-                          AppSpacing.md,
-                          AppSpacing.md,
-                          96,
-                        ),
+                        padding: AppSpacing.screenPadding,
                         itemCount: filteredNotes.length,
                         separatorBuilder: (_, _) =>
-                            const SizedBox(height: AppSpacing.sm + 4),
+                            const SizedBox(height: 12),
                         itemBuilder: (context, index) {
                           final note = filteredNotes[index];
                           return VisitNoteCard(

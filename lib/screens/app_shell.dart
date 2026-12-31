@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/theme/app_colors.dart';
 import '../routes/app_routes.dart';
 import '../services/visit_notes_service.dart';
 import 'home/home_screen.dart';
@@ -36,11 +37,13 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final screens = <Widget>[
       HomeScreen(
         notesService: widget.notesService,
         onNewNote: _openCreateNote,
         onViewAllNotes: () => _selectTab(1),
+        onViewSchedule: () => _selectTab(2),
       ),
       NotesListScreen(
         notesService: widget.notesService,
@@ -64,36 +67,53 @@ class _AppShellState extends State<AppShell> {
       ),
       floatingActionButton: _selectedIndex == 3
           ? null
-          : FloatingActionButton.extended(
-              onPressed: _openCreateNote,
-              icon: const Icon(Icons.add),
-              label: const Text('New Note'),
+          : DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadii.md),
+                boxShadow: AppShadows.tealGlow(),
+              ),
+              child: FloatingActionButton.extended(
+                onPressed: _openCreateNote,
+                elevation: 0,
+                icon: const Icon(Icons.add_rounded, size: 22),
+                label: const Text('New Note'),
+              ),
             ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: _selectTab,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: isDark ? AppColors.darkBorder : AppColors.borderLight,
+              width: 1,
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.notes_outlined),
-            selectedIcon: Icon(Icons.notes),
-            label: 'Notes',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_month_outlined),
-            selectedIcon: Icon(Icons.calendar_month),
-            label: 'Schedule',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'Settings',
-          ),
-        ],
+        ),
+        child: NavigationBar(
+          selectedIndex: _selectedIndex,
+          onDestinationSelected: _selectTab,
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home_rounded),
+              label: 'Home',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.sticky_note_2_outlined),
+              selectedIcon: Icon(Icons.sticky_note_2_rounded),
+              label: 'Notes',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.calendar_month_outlined),
+              selectedIcon: Icon(Icons.calendar_month_rounded),
+              label: 'Schedule',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.settings_outlined),
+              selectedIcon: Icon(Icons.settings_rounded),
+              label: 'Settings',
+            ),
+          ],
+        ),
       ),
     );
   }

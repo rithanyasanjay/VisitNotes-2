@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_colors.dart';
 import '../models/visit_note.dart';
+import 'status_badge.dart';
 
 class VisitNoteCard extends StatelessWidget {
   const VisitNoteCard({
@@ -13,162 +14,170 @@ class VisitNoteCard extends StatelessWidget {
   final VisitNote note;
   final VoidCallback onTap;
 
+  Color _accentForStatus(VisitStatus status, bool isDark) {
+    switch (status) {
+      case VisitStatus.completed:
+        return isDark ? AppColors.tealBright : AppColors.tealPrimary;
+      case VisitStatus.followUp:
+        return isDark ? const Color(0xFFF59E0B) : AppColors.warning;
+      case VisitStatus.pending:
+        return isDark ? const Color(0xFF60A5FA) : AppColors.navyPrimary;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final statusStyle = _StatusBadgeStyle.fromStatus(note.status, colorScheme);
+    final accent = _accentForStatus(note.status, isDark);
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+        border: Border.all(
+          color: isDark ? AppColors.darkBorder : AppColors.borderLight,
+        ),
+        boxShadow: AppShadows.softCard(isDark: isDark),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: AppSpacing.cardPaddingLg,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(AppRadii.pill),
-                    ),
-                    child: Text(
-                      note.category,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: colorScheme.primary,
-                        fontWeight: FontWeight.w700,
+                  Row(
+                    children: [
+                      CategoryPill(label: note.category),
+                      const Spacer(),
+                      StatusBadge(status: note.status),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 4,
+                        height: 38,
+                        margin: const EdgeInsets.only(top: 2, right: 12),
+                        decoration: BoxDecoration(
+                          color: accent,
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                        ),
                       ),
-                    ),
-                  ),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: statusStyle.background,
-                      borderRadius: BorderRadius.circular(AppRadii.pill),
-                    ),
-                    child: Text(
-                      note.status.label,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: statusStyle.foreground,
-                        fontWeight: FontWeight.w700,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              note.title,
+                              style: textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              note.clientName,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: isDark
+                                    ? AppColors.tealBright
+                                    : AppColors.tealDark,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm + 2),
-              Text(
-                note.title,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                note.clientName,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                note.summary,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm + 4),
-              Row(
-                children: [
-                  Icon(
-                    Icons.location_on_outlined,
-                    size: 15,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      note.location,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.bodySmall?.copyWith(
+                      const SizedBox(width: AppSpacing.xs),
+                      Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        size: 14,
                         color: colorScheme.onSurfaceVariant,
                       ),
-                    ),
+                    ],
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Icon(
-                    Icons.calendar_today_outlined,
-                    size: 14,
-                    color: colorScheme.primary,
-                  ),
-                  const SizedBox(width: 4),
+                  const SizedBox(height: 12),
                   Text(
-                    note.formattedDate,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.primary,
-                      fontWeight: FontWeight.w600,
+                    note.summary,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      height: 1.45,
                     ),
+                  ),
+                  const SizedBox(height: 14),
+                  const Divider(),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.location_on_rounded,
+                        size: 15,
+                        color: isDark
+                            ? AppColors.tealBright
+                            : AppColors.tealPrimary,
+                      ),
+                      const SizedBox(width: 5),
+                      Expanded(
+                        child: Text(
+                          note.location,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? AppColors.darkSurfaceHigh
+                              : AppColors.offWhiteCanvas,
+                          borderRadius: BorderRadius.circular(AppRadii.xs),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.calendar_today_rounded,
+                              size: 12,
+                              color: isDark
+                                  ? AppColors.tealBright
+                                  : AppColors.navyPrimary,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              note.formattedDate,
+                              style: textTheme.labelSmall?.copyWith(
+                                color: isDark
+                                    ? AppColors.pureWhite
+                                    : AppColors.navyPrimary,
+                                letterSpacing: 0.1,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
+            ),
           ),
         ),
       ),
     );
-  }
-}
-
-class _StatusBadgeStyle {
-  const _StatusBadgeStyle({
-    required this.background,
-    required this.foreground,
-  });
-
-  final Color background;
-  final Color foreground;
-
-  static _StatusBadgeStyle fromStatus(
-    VisitStatus status,
-    ColorScheme colorScheme,
-  ) {
-    final isDark = colorScheme.brightness == Brightness.dark;
-    switch (status) {
-      case VisitStatus.completed:
-        return _StatusBadgeStyle(
-          background: isDark
-              ? AppColors.success.withValues(alpha: 0.24)
-              : AppColors.successContainer,
-          foreground: isDark ? const Color(0xFF7BE0B2) : AppColors.success,
-        );
-      case VisitStatus.followUp:
-        return _StatusBadgeStyle(
-          background: isDark
-              ? AppColors.warning.withValues(alpha: 0.24)
-              : AppColors.warningContainer,
-          foreground: isDark ? const Color(0xFFFCD34D) : AppColors.warning,
-        );
-      case VisitStatus.pending:
-        return _StatusBadgeStyle(
-          background: colorScheme.primaryContainer,
-          foreground: colorScheme.primary,
-        );
-    }
   }
 }

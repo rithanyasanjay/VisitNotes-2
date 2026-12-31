@@ -20,6 +20,7 @@ class EmptyStateView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -30,25 +31,36 @@ class EmptyStateView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 68,
-              height: 68,
+              width: 84,
+              height: 84,
               decoration: BoxDecoration(
-                color: colorScheme.primaryContainer,
+                color: isDark
+                    ? AppColors.tealBright.withValues(alpha: 0.10)
+                    : AppColors.tealSoft,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                icon,
-                size: 32,
-                color: colorScheme.primary,
+              child: Center(
+                child: Container(
+                  width: 58,
+                  height: 58,
+                  decoration: BoxDecoration(
+                    gradient: isDark ? null : AppColors.tealGradient,
+                    color: isDark ? AppColors.darkSurfaceHigh : null,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 28,
+                    color: isDark ? AppColors.tealBright : AppColors.pureWhite,
+                  ),
+                ),
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.md + 4),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: textTheme.titleLarge,
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
@@ -62,7 +74,7 @@ class EmptyStateView extends StatelessWidget {
               const SizedBox(height: AppSpacing.lg),
               FilledButton.icon(
                 onPressed: onAction,
-                icon: const Icon(Icons.add),
+                icon: const Icon(Icons.add_rounded, size: 20),
                 label: Text(actionLabel!),
               ),
             ],

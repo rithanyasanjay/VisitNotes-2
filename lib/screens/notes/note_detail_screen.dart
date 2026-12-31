@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../models/visit_note.dart';
 import '../../services/visit_notes_service.dart';
 import '../../widgets/empty_state_view.dart';
+import '../../widgets/status_badge.dart';
 
 class NoteDetailScreen extends StatelessWidget {
   const NoteDetailScreen({
@@ -19,10 +20,26 @@ class NoteDetailScreen extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        icon: Container(
+          width: 48,
+          height: 48,
+          decoration: const BoxDecoration(
+            color: AppColors.errorContainer,
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(
+            Icons.delete_outline_rounded,
+            color: AppColors.error,
+          ),
+        ),
         title: const Text('Delete visit note?'),
-        content: Text('Remove "${note.title}" from your visit notes?'),
+        content: Text(
+          'Remove "${note.title}" from your visit notes? This cannot be undone.',
+          textAlign: TextAlign.center,
+        ),
+        actionsAlignment: MainAxisAlignment.center,
         actions: [
-          TextButton(
+          OutlinedButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: const Text('Cancel'),
           ),
@@ -48,6 +65,7 @@ class NoteDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -73,68 +91,126 @@ class NoteDetailScreen extends StatelessWidget {
           appBar: AppBar(
             title: const Text('Visit Details'),
             actions: [
-              IconButton(
-                tooltip: 'Delete note',
-                onPressed: () => _confirmDelete(context, note),
-                icon: const Icon(Icons.delete_outline),
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.sm),
+                child: IconButton(
+                  tooltip: 'Delete note',
+                  onPressed: () => _confirmDelete(context, note),
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    color: AppColors.error,
+                  ),
+                ),
               ),
             ],
           ),
           body: ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.xl,
+            ),
             children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.sm,
+              // Navy-to-Teal Header Card
+              Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  gradient: AppColors.heroGradient,
+                  borderRadius: BorderRadius.circular(AppRadii.xl),
+                  boxShadow: isDark ? const [] : AppShadows.heroGlow(),
+                ),
+                child: Stack(
+                  children: [
+                    Positioned(
+                      right: -28,
+                      top: -28,
+                      child: Container(
+                        width: 120,
+                        height: 120,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.tealBright.withValues(alpha: 0.16),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Chip(
-                            label: Text(note.category),
-                            backgroundColor: colorScheme.primaryContainer,
-                            side: BorderSide.none,
+                          Wrap(
+                            spacing: AppSpacing.sm,
+                            runSpacing: AppSpacing.sm,
+                            children: [
+                              CategoryPill(label: note.category, onDark: true),
+                              StatusBadge(status: note.status),
+                            ],
                           ),
-                          Chip(
-                            label: Text(note.status.label),
-                            avatar: Icon(
-                              isCompleted
-                                  ? Icons.check_circle
-                                  : Icons.schedule,
-                              size: 16,
-                              color: isCompleted
-                                  ? AppColors.success
-                                  : colorScheme.primary,
+                          const SizedBox(height: AppSpacing.md),
+                          Text(
+                            note.title,
+                            style: const TextStyle(
+                              color: AppColors.pureWhite,
+                              fontSize: 23,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.4,
+                              height: 1.2,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            note.clientName,
+                            style: TextStyle(
+                              color: AppColors.tealContainer
+                                  .withValues(alpha: 0.95),
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: AppSpacing.md),
-                      Text(
-                        note.title,
-                        style: textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      _MetaRow(
-                        icon: Icons.business_outlined,
-                        label: 'Client',
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              // Metadata Card
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colorScheme.surface,
+                  borderRadius: BorderRadius.circular(AppRadii.lg),
+                  border: Border.all(
+                    color:
+                        isDark ? AppColors.darkBorder : AppColors.borderLight,
+                  ),
+                  boxShadow: AppShadows.softCard(isDark: isDark),
+                ),
+                child: Padding(
+                  padding: AppSpacing.cardPaddingLg,
+                  child: Column(
+                    children: [
+                      _MetaTile(
+                        icon: Icons.business_rounded,
+                        label: 'Client / Organization',
                         value: note.clientName,
                       ),
-                      const SizedBox(height: AppSpacing.sm),
-                      _MetaRow(
-                        icon: Icons.location_on_outlined,
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Divider(),
+                      ),
+                      _MetaTile(
+                        icon: Icons.location_on_rounded,
                         label: 'Location',
                         value: note.location,
                       ),
-                      const SizedBox(height: AppSpacing.sm),
-                      _MetaRow(
-                        icon: Icons.calendar_today_outlined,
-                        label: 'Date',
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Divider(),
+                      ),
+                      _MetaTile(
+                        icon: Icons.calendar_today_rounded,
+                        label: 'Visit Date',
                         value: note.formattedDate,
                       ),
                     ],
@@ -142,22 +218,42 @@ class NoteDetailScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              Card(
+              // Summary Card
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colorScheme.surface,
+                  borderRadius: BorderRadius.circular(AppRadii.lg),
+                  border: Border.all(
+                    color:
+                        isDark ? AppColors.darkBorder : AppColors.borderLight,
+                  ),
+                  boxShadow: AppShadows.softCard(isDark: isDark),
+                ),
                 child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  padding: AppSpacing.cardPaddingLg,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Visit Summary',
-                        style: textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.notes_rounded,
+                            size: 20,
+                            color: isDark
+                                ? AppColors.tealBright
+                                : AppColors.tealPrimary,
+                          ),
+                          const SizedBox(width: 8),
+                          Text('Visit Summary', style: textTheme.titleMedium),
+                        ],
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: 12),
                       Text(
                         note.summary,
-                        style: textTheme.bodyMedium?.copyWith(height: 1.55),
+                        style: textTheme.bodyLarge?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                          height: 1.6,
+                        ),
                       ),
                     ],
                   ),
@@ -165,38 +261,93 @@ class NoteDetailScreen extends StatelessWidget {
               ),
               if (note.actionItems.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.md),
-                Card(
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colorScheme.surface,
+                    borderRadius: BorderRadius.circular(AppRadii.lg),
+                    border: Border.all(
+                      color: isDark
+                          ? AppColors.darkBorder
+                          : AppColors.borderLight,
+                    ),
+                    boxShadow: AppShadows.softCard(isDark: isDark),
+                  ),
                   child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    padding: AppSpacing.cardPaddingLg,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Action Items',
-                          style: textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.sm + 4),
-                        for (final item in note.actionItems) ...[
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(
-                                Icons.check_circle_outline,
-                                size: 18,
-                                color: colorScheme.primary,
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.checklist_rounded,
+                              size: 20,
+                              color: isDark
+                                  ? AppColors.tealBright
+                                  : AppColors.tealPrimary,
+                            ),
+                            const SizedBox(width: 8),
+                            Text('Action Items', style: textTheme.titleMedium),
+                            const Spacer(),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 3,
                               ),
-                              const SizedBox(width: AppSpacing.sm),
-                              Expanded(
-                                child: Text(
-                                  item,
-                                  style: textTheme.bodyMedium,
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? AppColors.darkSurfaceHigh
+                                    : AppColors.tealSoft,
+                                borderRadius:
+                                    BorderRadius.circular(AppRadii.pill),
+                              ),
+                              child: Text(
+                                '${note.actionItems.length}',
+                                style: textTheme.labelSmall?.copyWith(
+                                  color: isDark
+                                      ? AppColors.tealBright
+                                      : AppColors.tealDark,
                                 ),
                               ),
-                            ],
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        for (int i = 0; i < note.actionItems.length; i++) ...[
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? AppColors.darkSurfaceHigh
+                                  : AppColors.offWhiteCanvas,
+                              borderRadius: BorderRadius.circular(AppRadii.sm),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(
+                                  isCompleted
+                                      ? Icons.check_circle_rounded
+                                      : Icons.radio_button_unchecked_rounded,
+                                  size: 19,
+                                  color: isDark
+                                      ? AppColors.tealBright
+                                      : AppColors.tealPrimary,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    note.actionItems[i],
+                                    style: textTheme.bodyMedium?.copyWith(
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          const SizedBox(height: AppSpacing.sm),
+                          if (i != note.actionItems.length - 1)
+                            const SizedBox(height: 8),
                         ],
                       ],
                     ),
@@ -205,6 +356,14 @@ class NoteDetailScreen extends StatelessWidget {
               ],
               const SizedBox(height: AppSpacing.lg),
               FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: isCompleted
+                      ? AppColors.navyPrimary
+                      : (isDark ? AppColors.tealBright : AppColors.tealPrimary),
+                  foregroundColor: isCompleted
+                      ? AppColors.pureWhite
+                      : (isDark ? AppColors.navyDeep : AppColors.pureWhite),
+                ),
                 onPressed: () {
                   final nextStatus = isCompleted
                       ? VisitStatus.pending
@@ -221,11 +380,25 @@ class NoteDetailScreen extends StatelessWidget {
                   );
                 },
                 icon: Icon(
-                  isCompleted ? Icons.replay : Icons.check_circle_outline,
+                  isCompleted
+                      ? Icons.replay_rounded
+                      : Icons.check_circle_rounded,
                 ),
                 label: Text(
                   isCompleted ? 'Reopen Visit Note' : 'Mark as Completed',
                 ),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.error,
+                  side: BorderSide(
+                    color: AppColors.error.withValues(alpha: 0.35),
+                  ),
+                ),
+                onPressed: () => _confirmDelete(context, note),
+                icon: const Icon(Icons.delete_outline_rounded, size: 19),
+                label: const Text('Delete Visit Note'),
               ),
             ],
           ),
@@ -235,8 +408,8 @@ class NoteDetailScreen extends StatelessWidget {
   }
 }
 
-class _MetaRow extends StatelessWidget {
-  const _MetaRow({
+class _MetaTile extends StatelessWidget {
+  const _MetaTile({
     required this.icon,
     required this.label,
     required this.value,
@@ -248,26 +421,38 @@ class _MetaRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final textTheme = Theme.of(context).textTheme;
 
     return Row(
       children: [
-        Icon(icon, size: 18, color: colorScheme.primary),
-        const SizedBox(width: AppSpacing.sm),
-        Text(
-          '$label: ',
-          style: textTheme.bodyMedium?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w600,
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.darkSurfaceHigh : AppColors.tealSoft,
+            borderRadius: BorderRadius.circular(AppRadii.sm),
+          ),
+          child: Icon(
+            icon,
+            size: 19,
+            color: isDark ? AppColors.tealBright : AppColors.tealDark,
           ),
         ),
+        const SizedBox(width: 12),
         Expanded(
-          child: Text(
-            value,
-            style: textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w500,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: textTheme.labelSmall),
+              const SizedBox(height: 2),
+              Text(
+                value,
+                style: textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
         ),
       ],
