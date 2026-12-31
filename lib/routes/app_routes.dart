@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/government_office.dart';
 import '../models/government_service.dart';
 import '../models/visit_note.dart';
 import '../screens/app_shell.dart';
 import '../screens/notes/create_note_screen.dart';
 import '../screens/notes/note_detail_screen.dart';
+import '../screens/offices/office_detail_screen.dart';
+import '../screens/offices/offices_directory_screen.dart';
 import '../screens/services/application_guide_screen.dart';
 import '../screens/services/category_services_screen.dart';
 import '../screens/services/document_checklist_screen.dart';
@@ -33,6 +36,8 @@ abstract final class AppRoutes {
   static const String serviceDetail = '/service-detail';
   static const String applicationGuide = '/application-guide';
   static const String documentChecklist = '/document-checklist';
+  static const String officesDirectory = '/offices-directory';
+  static const String officeDetail = '/office-detail';
 
   static Route<dynamic> onGenerateRoute(
     RouteSettings settings, {
@@ -121,6 +126,17 @@ abstract final class AppRoutes {
             service: service,
             checklistService: checklistService,
           ),
+        );
+      case officesDirectory:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const OfficesDirectoryScreen(),
+        );
+      case officeDetail:
+        final office = settings.arguments as GovernmentOffice;
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => OfficeDetailScreen(office: office),
         );
       default:
         return MaterialPageRoute<void>(

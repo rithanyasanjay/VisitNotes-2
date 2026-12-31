@@ -63,6 +63,10 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _openOfficesDirectory() {
+    Navigator.of(context).pushNamed(AppRoutes.officesDirectory);
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -390,6 +394,97 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: () => _openCategory(category),
                   );
                 },
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              // Government Offices & Map Directions Card
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: isDark
+                      ? null
+                      : const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [AppColors.navyPrimary, AppColors.tealDark],
+                        ),
+                  color: isDark ? AppColors.darkSurface : null,
+                  borderRadius: BorderRadius.circular(AppRadii.lg),
+                  border: isDark
+                      ? Border.all(color: AppColors.darkBorder)
+                      : null,
+                  boxShadow: isDark ? const [] : AppShadows.heroGlow(),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadii.lg),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: _openOfficesDirectory,
+                      child: Padding(
+                        padding: AppSpacing.cardPaddingLg,
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 50,
+                              height: 50,
+                              decoration: BoxDecoration(
+                                color: AppColors.pureWhite
+                                    .withValues(alpha: 0.16),
+                                borderRadius:
+                                    BorderRadius.circular(AppRadii.md),
+                              ),
+                              child: const Icon(
+                                Icons.account_balance_rounded,
+                                color: AppColors.pureWhite,
+                                size: 26,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Government Offices Directory',
+                                    style: TextStyle(
+                                      color: AppColors.pureWhite,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    'Addresses, phone numbers, working hours & map directions',
+                                    style: TextStyle(
+                                      color: AppColors.pureWhite
+                                          .withValues(alpha: 0.84),
+                                      fontSize: 12.5,
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                color: AppColors.pureWhite
+                                    .withValues(alpha: 0.16),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.arrow_forward_rounded,
+                                size: 18,
+                                color: AppColors.pureWhite,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: AppSpacing.lg),
               // Popular Government Services

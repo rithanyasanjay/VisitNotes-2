@@ -5,8 +5,11 @@ import '../../core/theme/app_colors.dart';
 import '../../models/government_service.dart';
 import '../../routes/app_routes.dart';
 import '../../services/document_checklist_service.dart';
+import '../../services/government_offices_data.dart';
 import '../../services/guide_progress_service.dart';
+import '../../widgets/office_map_card.dart';
 import '../../widgets/status_badge.dart';
+import '../offices/office_detail_screen.dart';
 
 class ServiceDetailScreen extends StatefulWidget {
   const ServiceDetailScreen({
@@ -684,10 +687,117 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
               ),
             ),
           ),
+          const SizedBox(height: AppSpacing.md),
+
+          // 7. Government Office Info & Map Directions Card
+          Builder(
+            builder: (context) {
+              final office = GovernmentOfficesData.forService(service);
+              return _DetailSectionCard(
+                icon: Icons.account_balance_rounded,
+                title: 'Government Office & Directions',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      office.officeName,
+                      style: textTheme.titleSmall?.copyWith(fontSize: 15),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      office.departmentName,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: isDark
+                            ? AppColors.tealBright
+                            : AppColors.tealDark,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    _OfficeInfoLine(
+                      icon: Icons.location_on_rounded,
+                      text: office.address,
+                    ),
+                    const SizedBox(height: 8),
+                    _OfficeInfoLine(
+                      icon: Icons.phone_rounded,
+                      text: '${office.contactNumber} • ${office.helplineNumber}',
+                    ),
+                    const SizedBox(height: 8),
+                    _OfficeInfoLine(
+                      icon: Icons.schedule_rounded,
+                      text: office.workingHoursSummary,
+                    ),
+                    const SizedBox(height: 14),
+                    OfficeMapCard(
+                      office: office,
+                      height: 136,
+                      compact: true,
+                      onGetDirections: () => showOfficeDirectionsSheet(
+                        context: context,
+                        office: office,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).pushNamed(
+                          AppRoutes.officeDetail,
+                          arguments: office,
+                        ),
+                        icon: const Icon(Icons.business_rounded, size: 18),
+                        label: const Text('View Full Office Information'),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
         ],
       ),
     );
       },
+    );
+  }
+}
+
+class _OfficeInfoLine extends StatelessWidget {
+  const _OfficeInfoLine({
+    required this.icon,
+    required this.text,
+  });
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          icon,
+          size: 16,
+          color: isDark ? AppColors.tealBright : AppColors.tealPrimary,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            text,
+            style: textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w500,
+              height: 1.4,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

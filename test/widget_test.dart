@@ -179,4 +179,50 @@ void main() {
     expect(find.text('100%'), findsOneWidget);
     expect(find.text('All documents collected (100%)'), findsOneWidget);
   });
+
+  testWidgets('Government offices directory and detail page render info',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const VisitNotesApp());
+
+    await tester.scrollUntilVisible(
+      find.text('Government Offices Directory'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Government Offices Directory'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Government Offices'), findsOneWidget);
+    expect(
+      find.text('Aadhaar Seva Kendra — Central Zone'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Office Details').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Office Information'), findsOneWidget);
+    expect(find.text('Get Directions'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Office Address'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Office Address'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Contact Information'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Contact Information'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Working Hours'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Working Hours'), findsOneWidget);
+  });
 }
