@@ -15,10 +15,12 @@ import '../screens/profile/profile_screen.dart';
 import '../screens/services/application_guide_screen.dart';
 import '../screens/services/category_services_screen.dart';
 import '../screens/services/document_checklist_screen.dart';
+import '../screens/services/saved_services_screen.dart';
 import '../screens/services/search_services_screen.dart';
 import '../screens/services/service_detail_screen.dart';
 import '../services/auth_service.dart';
 import '../services/document_checklist_service.dart';
+import '../services/favorites_service.dart';
 import '../services/guide_progress_service.dart';
 import '../services/visit_notes_service.dart';
 
@@ -41,6 +43,7 @@ abstract final class AppRoutes {
   static const String serviceDetail = '/service-detail';
   static const String applicationGuide = '/application-guide';
   static const String documentChecklist = '/document-checklist';
+  static const String savedServices = '/saved-services';
   static const String officesDirectory = '/offices-directory';
   static const String officeDetail = '/office-detail';
   static const String login = '/login';
@@ -53,6 +56,7 @@ abstract final class AppRoutes {
     required VisitNotesService notesService,
     required GuideProgressService guideProgress,
     required DocumentChecklistService checklistService,
+    required FavoritesService favoritesService,
     required AuthService authService,
     required bool isDarkMode,
     required ValueChanged<bool> onThemeChanged,
@@ -64,6 +68,7 @@ abstract final class AppRoutes {
           builder: (_) => AppShell(
             notesService: notesService,
             checklistService: checklistService,
+            favoritesService: favoritesService,
             authService: authService,
             isDarkMode: isDarkMode,
             onThemeChanged: onThemeChanged,
@@ -96,6 +101,7 @@ abstract final class AppRoutes {
           builder: (_) => CategoryServicesScreen(
             category: category,
             checklistService: checklistService,
+            favoritesService: favoritesService,
           ),
         );
       case searchServices:
@@ -108,6 +114,7 @@ abstract final class AppRoutes {
             initialQuery: args.initialQuery,
             initialCategoryId: args.initialCategoryId,
             checklistService: checklistService,
+            favoritesService: favoritesService,
           ),
         );
       case serviceDetail:
@@ -118,6 +125,7 @@ abstract final class AppRoutes {
             service: service,
             guideProgress: guideProgress,
             checklistService: checklistService,
+            favoritesService: favoritesService,
           ),
         );
       case applicationGuide:
@@ -138,6 +146,14 @@ abstract final class AppRoutes {
             checklistService: checklistService,
           ),
         );
+      case savedServices:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => SavedServicesScreen(
+            favoritesService: favoritesService,
+            checklistService: checklistService,
+          ),
+        );
       case officesDirectory:
         return MaterialPageRoute<void>(
           settings: settings,
@@ -147,7 +163,11 @@ abstract final class AppRoutes {
         final office = settings.arguments as GovernmentOffice;
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => OfficeDetailScreen(office: office),
+          builder: (_) => OfficeDetailScreen(
+            office: office,
+            favoritesService: favoritesService,
+            checklistService: checklistService,
+          ),
         );
       case login:
         return MaterialPageRoute<void>(
@@ -185,6 +205,7 @@ abstract final class AppRoutes {
           builder: (_) => AppShell(
             notesService: notesService,
             checklistService: checklistService,
+            favoritesService: favoritesService,
             authService: authService,
             isDarkMode: isDarkMode,
             onThemeChanged: onThemeChanged,

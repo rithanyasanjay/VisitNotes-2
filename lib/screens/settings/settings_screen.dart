@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../routes/app_routes.dart';
 import '../../services/auth_service.dart';
 import '../../services/document_checklist_service.dart';
+import '../../services/favorites_service.dart';
 import '../../services/visit_notes_service.dart';
 import '../../widgets/app_logo.dart';
 import '../../widgets/profile_avatar.dart';
@@ -15,6 +16,7 @@ class SettingsScreen extends StatefulWidget {
     super.key,
     required this.notesService,
     required this.checklistService,
+    required this.favoritesService,
     required this.authService,
     required this.isDarkMode,
     required this.onThemeChanged,
@@ -22,6 +24,7 @@ class SettingsScreen extends StatefulWidget {
 
   final VisitNotesService notesService;
   final DocumentChecklistService checklistService;
+  final FavoritesService favoritesService;
   final AuthService authService;
   final bool isDarkMode;
   final ValueChanged<bool> onThemeChanged;
@@ -47,6 +50,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         listenable: Listenable.merge([
           widget.notesService,
           widget.checklistService,
+          widget.favoritesService,
           widget.authService,
         ]),
         builder: (context, _) {
@@ -380,6 +384,46 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             color: isDark
                                 ? AppColors.tealBright
                                 : AppColors.tealDark,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Divider(),
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: 4,
+                      ),
+                      onTap: () => Navigator.of(context)
+                          .pushNamed(AppRoutes.savedServices),
+                      leading: _IconBadge(
+                        icon: Icons.favorite_rounded,
+                        color: const Color(0xFFE11D48),
+                        isDark: isDark,
+                      ),
+                      title: Text(
+                        'Saved Services',
+                        style: textTheme.titleSmall,
+                      ),
+                      subtitle: Text(
+                        'View and manage your favourite services',
+                        style: textTheme.bodySmall,
+                      ),
+                      trailing: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? AppColors.darkSurfaceHigh
+                              : const Color(0xFFFFE4E6),
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                        ),
+                        child: Text(
+                          '${widget.favoritesService.count}',
+                          style: textTheme.titleSmall?.copyWith(
+                            color: const Color(0xFFE11D48),
                           ),
                         ),
                       ),

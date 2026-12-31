@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../models/government_service.dart';
 import '../../routes/app_routes.dart';
 import '../../services/document_checklist_service.dart';
+import '../../services/favorites_service.dart';
 import '../../services/government_services_data.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/section_header.dart';
@@ -13,11 +14,13 @@ class SearchServicesScreen extends StatefulWidget {
   const SearchServicesScreen({
     super.key,
     required this.checklistService,
+    required this.favoritesService,
     this.initialQuery = '',
     this.initialCategoryId,
   });
 
   final DocumentChecklistService checklistService;
+  final FavoritesService favoritesService;
   final String initialQuery;
   final String? initialCategoryId;
 
@@ -99,6 +102,22 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
       AppRoutes.serviceDetail,
       arguments: service,
     );
+  }
+
+  Future<void> _toggleFavorite(GovernmentService service) async {
+    final added = await widget.favoritesService.toggleFavorite(service.id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            added
+                ? 'Saved "${service.title}" to favourites.'
+                : 'Removed "${service.title}" from favourites.',
+          ),
+        ),
+      );
   }
 
   void _openFilterSheet() {
@@ -632,11 +651,17 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                 ] else
                   for (int i = 0; i < results.length; i++) ...[
                     ListenableBuilder(
-                      listenable: widget.checklistService,
+                      listenable: Listenable.merge([
+                        widget.checklistService,
+                        widget.favoritesService,
+                      ]),
                       builder: (context, _) => ServiceListCard(
                         service: results[i],
                         collectedCount: widget.checklistService
                             .collectedCountFor(results[i].id),
+                        isFavorite:
+                            widget.favoritesService.isFavorite(results[i].id),
+                        onToggleFavorite: () => _toggleFavorite(results[i]),
                         onTap: () => _openServiceDetails(results[i]),
                       ),
                     ),

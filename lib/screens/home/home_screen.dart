@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../models/government_service.dart';
 import '../../routes/app_routes.dart';
 import '../../services/document_checklist_service.dart';
+import '../../services/favorites_service.dart';
 import '../../services/government_services_data.dart';
 import '../../services/visit_notes_service.dart';
 import '../../widgets/app_logo.dart';
@@ -18,6 +19,7 @@ class HomeScreen extends StatefulWidget {
     super.key,
     required this.notesService,
     required this.checklistService,
+    required this.favoritesService,
     required this.onNewNote,
     required this.onViewAllNotes,
     required this.onViewSchedule,
@@ -25,6 +27,7 @@ class HomeScreen extends StatefulWidget {
 
   final VisitNotesService notesService;
   final DocumentChecklistService checklistService;
+  final FavoritesService favoritesService;
   final VoidCallback onNewNote;
   final VoidCallback onViewAllNotes;
   final VoidCallback onViewSchedule;
@@ -65,6 +68,26 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _openOfficesDirectory() {
     Navigator.of(context).pushNamed(AppRoutes.officesDirectory);
+  }
+
+  void _openSavedServices() {
+    Navigator.of(context).pushNamed(AppRoutes.savedServices);
+  }
+
+  Future<void> _toggleFavorite(GovernmentService service) async {
+    final added = await widget.favoritesService.toggleFavorite(service.id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            added
+                ? 'Saved "${service.title}" to favourites.'
+                : 'Removed "${service.title}" from favourites.',
+          ),
+        ),
+      );
   }
 
   @override
@@ -110,6 +133,61 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         actions: [
+          ListenableBuilder(
+            listenable: widget.favoritesService,
+            builder: (context, _) {
+              final favCount = widget.favoritesService.count;
+              return IconButton(
+                tooltip: 'Saved services',
+                onPressed: _openSavedServices,
+                icon: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? AppColors.darkSurfaceHigh
+                            : const Color(0xFFFFE4E6),
+                        borderRadius: BorderRadius.circular(AppRadii.sm),
+                      ),
+                      child: Icon(
+                        favCount > 0
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        size: 19,
+                        color: const Color(0xFFE11D48),
+                      ),
+                    ),
+                    if (favCount > 0)
+                      Positioned(
+                        right: -4,
+                        top: -4,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 1,
+                          ),
+                          decoration: const BoxDecoration(
+                            color: AppColors.navyPrimary,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            '$favCount',
+                            style: const TextStyle(
+                              color: AppColors.pureWhite,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
           IconButton(
             tooltip: 'Search services',
             onPressed: () => _openSearch(),
@@ -154,6 +232,7 @@ class _HomeScreenState extends State<HomeScreen> {
         listenable: Listenable.merge([
           widget.notesService,
           widget.checklistService,
+          widget.favoritesService,
         ]),
         builder: (context, _) {
           final recentNotes = widget.notesService.recentNotes;
@@ -526,6 +605,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     service: service,
                     collectedCount:
                         widget.checklistService.collectedCountFor(service.id),
+                    isFavorite: widget.favoritesService.isFavorite(service.id),
+                    onToggleFavorite: () => _toggleFavorite(service),
                     onTap: () => _openServiceDetails(service),
                   ),
                   const SizedBox(height: 12),

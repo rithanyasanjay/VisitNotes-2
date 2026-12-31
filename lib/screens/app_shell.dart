@@ -4,6 +4,7 @@ import '../core/theme/app_colors.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
 import '../services/document_checklist_service.dart';
+import '../services/favorites_service.dart';
 import '../services/visit_notes_service.dart';
 import 'home/home_screen.dart';
 import 'notes/notes_list_screen.dart';
@@ -15,6 +16,7 @@ class AppShell extends StatefulWidget {
     super.key,
     required this.notesService,
     required this.checklistService,
+    required this.favoritesService,
     required this.authService,
     required this.isDarkMode,
     required this.onThemeChanged,
@@ -22,6 +24,7 @@ class AppShell extends StatefulWidget {
 
   final VisitNotesService notesService;
   final DocumentChecklistService checklistService;
+  final FavoritesService favoritesService;
   final AuthService authService;
   final bool isDarkMode;
   final ValueChanged<bool> onThemeChanged;
@@ -48,6 +51,7 @@ class _AppShellState extends State<AppShell> {
       HomeScreen(
         notesService: widget.notesService,
         checklistService: widget.checklistService,
+        favoritesService: widget.favoritesService,
         onNewNote: _openCreateNote,
         onViewAllNotes: () => _selectTab(1),
         onViewSchedule: () => _selectTab(2),
@@ -63,6 +67,7 @@ class _AppShellState extends State<AppShell> {
       SettingsScreen(
         notesService: widget.notesService,
         checklistService: widget.checklistService,
+        favoritesService: widget.favoritesService,
         authService: widget.authService,
         isDarkMode: widget.isDarkMode,
         onThemeChanged: widget.onThemeChanged,

@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../models/government_service.dart';
 import '../../routes/app_routes.dart';
 import '../../services/document_checklist_service.dart';
+import '../../services/favorites_service.dart';
 import '../../services/government_services_data.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/service_list_card.dart';
@@ -13,10 +14,12 @@ class CategoryServicesScreen extends StatefulWidget {
     super.key,
     required this.category,
     required this.checklistService,
+    required this.favoritesService,
   });
 
   final ServiceCategory category;
   final DocumentChecklistService checklistService;
+  final FavoritesService favoritesService;
 
   @override
   State<CategoryServicesScreen> createState() => _CategoryServicesScreenState();
@@ -40,6 +43,22 @@ class _CategoryServicesScreenState extends State<CategoryServicesScreen> {
 
   void _openCustomNote() {
     Navigator.of(context).pushNamed(AppRoutes.createNote);
+  }
+
+  Future<void> _toggleFavorite(GovernmentService service) async {
+    final added = await widget.favoritesService.toggleFavorite(service.id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            added
+                ? 'Saved "${service.title}" to favourites.'
+                : 'Removed "${service.title}" from favourites.',
+          ),
+        ),
+      );
   }
 
   @override
@@ -68,7 +87,10 @@ class _CategoryServicesScreenState extends State<CategoryServicesScreen> {
         ),
       ),
       body: ListenableBuilder(
-        listenable: widget.checklistService,
+        listenable: Listenable.merge([
+          widget.checklistService,
+          widget.favoritesService,
+        ]),
         builder: (context, _) => ListView(
           padding: AppSpacing.screenPadding,
           children: [
@@ -248,6 +270,8 @@ class _CategoryServicesScreenState extends State<CategoryServicesScreen> {
                 service: services[i],
                 collectedCount:
                     widget.checklistService.collectedCountFor(services[i].id),
+                isFavorite: widget.favoritesService.isFavorite(services[i].id),
+                onToggleFavorite: () => _toggleFavorite(services[i]),
                 onTap: () => _openServiceDetails(services[i]),
               ),
               if (i != services.length - 1) const SizedBox(height: 12),

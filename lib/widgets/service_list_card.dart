@@ -9,11 +9,15 @@ class ServiceListCard extends StatelessWidget {
     required this.service,
     required this.onTap,
     this.collectedCount = 0,
+    this.isFavorite = false,
+    this.onToggleFavorite,
   });
 
   final GovernmentService service;
   final VoidCallback onTap;
   final int collectedCount;
+  final bool isFavorite;
+  final VoidCallback? onToggleFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +27,8 @@ class ServiceListCard extends StatelessWidget {
     final accent = isDark ? AppColors.tealBright : service.accentColor;
     final totalDocs = service.requiredDocuments.length;
     final safeCollected = collectedCount.clamp(0, totalDocs);
-    final percent = totalDocs == 0 ? 0 : ((safeCollected / totalDocs) * 100).round();
+    final percent =
+        totalDocs == 0 ? 0 : ((safeCollected / totalDocs) * 100).round();
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -102,22 +107,44 @@ class ServiceListCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  Container(
-                    width: 30,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? AppColors.darkSurfaceHigh
-                          : AppColors.offWhiteCanvas,
-                      shape: BoxShape.circle,
+                  const SizedBox(width: 4),
+                  if (onToggleFavorite != null)
+                    IconButton(
+                      tooltip: isFavorite
+                          ? 'Remove from saved services'
+                          : 'Save to favourites',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: onToggleFavorite,
+                      icon: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 180),
+                        child: Icon(
+                          isFavorite
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
+                          key: ValueKey<bool>(isFavorite),
+                          size: 22,
+                          color: isFavorite
+                              ? const Color(0xFFE11D48)
+                              : colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    )
+                  else
+                    Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? AppColors.darkSurfaceHigh
+                            : AppColors.offWhiteCanvas,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        size: 13,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                    child: Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      size: 13,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
                 ],
               ),
             ),

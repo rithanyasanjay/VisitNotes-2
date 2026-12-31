@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../models/government_service.dart';
 import '../../routes/app_routes.dart';
 import '../../services/document_checklist_service.dart';
+import '../../services/favorites_service.dart';
 import '../../services/government_offices_data.dart';
 import '../../services/guide_progress_service.dart';
 import '../../widgets/office_map_card.dart';
@@ -17,11 +18,13 @@ class ServiceDetailScreen extends StatefulWidget {
     required this.service,
     required this.guideProgress,
     required this.checklistService,
+    required this.favoritesService,
   });
 
   final GovernmentService service;
   final GuideProgressService guideProgress;
   final DocumentChecklistService checklistService;
+  final FavoritesService favoritesService;
 
   @override
   State<ServiceDetailScreen> createState() => _ServiceDetailScreenState();
@@ -63,6 +66,23 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     );
   }
 
+  Future<void> _toggleFavorite() async {
+    final added =
+        await widget.favoritesService.toggleFavorite(widget.service.id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            added
+                ? 'Saved "${widget.service.title}" to favourites.'
+                : 'Removed "${widget.service.title}" from favourites.',
+          ),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final service = widget.service;
@@ -71,7 +91,10 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return ListenableBuilder(
-      listenable: widget.checklistService,
+      listenable: Listenable.merge([
+        widget.checklistService,
+        widget.favoritesService,
+      ]),
       builder: (context, _) {
         final totalDocs = service.requiredDocuments.length;
         final checkedDocs =
@@ -79,11 +102,35 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
         final readyDocs = checkedDocs.length.clamp(0, totalDocs);
         final progress = totalDocs == 0 ? 0.0 : readyDocs / totalDocs;
         final percent = (progress * 100).round();
+        final isFavorite = widget.favoritesService.isFavorite(service.id);
 
         return Scaffold(
       appBar: AppBar(
         title: Text(service.categoryLabel),
         actions: [
+          IconButton(
+            tooltip: isFavorite
+                ? 'Remove from saved services'
+                : 'Save to favourites',
+            onPressed: _toggleFavorite,
+            icon: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: isDark
+                    ? AppColors.darkSurfaceHigh
+                    : const Color(0xFFFFE4E6),
+                borderRadius: BorderRadius.circular(AppRadii.sm),
+              ),
+              child: Icon(
+                isFavorite
+                    ? Icons.favorite_rounded
+                    : Icons.favorite_border_rounded,
+                size: 20,
+                color: const Color(0xFFE11D48),
+              ),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.sm),
             child: IconButton(

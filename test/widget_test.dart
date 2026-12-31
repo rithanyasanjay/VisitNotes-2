@@ -311,4 +311,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('தமிழ் (Tamil)'), findsOneWidget);
   });
+
+  testWidgets('Favourites can be added on cards, viewed, and removed',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const VisitNotesApp());
+
+    await tester.tap(find.text('Aadhaar'));
+    await tester.pumpAndSettle();
+
+    // Save the first Aadhaar service
+    await tester.tap(find.byTooltip('Save to favourites').first);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Remove from saved services'), findsOneWidget);
+
+    // Go back to Home and open Saved Services
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Saved services'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Saved Services'), findsOneWidget);
+    expect(find.text('1 saved service'), findsOneWidget);
+    expect(find.text('Aadhaar Address & Demographic Update'), findsOneWidget);
+
+    // Remove from Saved Services
+    await tester.tap(find.byTooltip('Remove from saved services'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No saved services yet'), findsOneWidget);
+  });
 }

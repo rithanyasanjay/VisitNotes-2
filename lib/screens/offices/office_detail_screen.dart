@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/government_office.dart';
 import '../../routes/app_routes.dart';
+import '../../services/document_checklist_service.dart';
+import '../../services/favorites_service.dart';
 import '../../services/government_offices_data.dart';
 import '../../services/government_services_data.dart';
 import '../../widgets/office_map_card.dart';
@@ -260,9 +262,13 @@ class OfficeDetailScreen extends StatelessWidget {
   const OfficeDetailScreen({
     super.key,
     required this.office,
+    required this.favoritesService,
+    required this.checklistService,
   });
 
   final GovernmentOffice office;
+  final FavoritesService favoritesService;
+  final DocumentChecklistService checklistService;
 
   Future<void> _copyToClipboard(
     BuildContext context,
@@ -689,11 +695,38 @@ class OfficeDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             for (int i = 0; i < availableServices.length; i++) ...[
-              ServiceListCard(
-                service: availableServices[i],
-                onTap: () => Navigator.of(context).pushNamed(
-                  AppRoutes.serviceDetail,
-                  arguments: availableServices[i],
+              ListenableBuilder(
+                listenable: Listenable.merge([
+                  favoritesService,
+                  checklistService,
+                ]),
+                builder: (context, _) => ServiceListCard(
+                  service: availableServices[i],
+                  collectedCount: checklistService
+                      .collectedCountFor(availableServices[i].id),
+                  isFavorite:
+                      favoritesService.isFavorite(availableServices[i].id),
+                  onToggleFavorite: () async {
+                    final service = availableServices[i];
+                    final added =
+                        await favoritesService.toggleFavorite(service.id);
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            added
+                                ? 'Saved "${service.title}" to favourites.'
+                                : 'Removed "${service.title}" from favourites.',
+                          ),
+                        ),
+                      );
+                  },
+                  onTap: () => Navigator.of(context).pushNamed(
+                    AppRoutes.serviceDetail,
+                    arguments: availableServices[i],
+                  ),
                 ),
               ),
               if (i != availableServices.length - 1) const SizedBox(height: 12),
