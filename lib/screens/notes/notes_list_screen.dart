@@ -31,6 +31,59 @@ class _NotesListScreenState extends State<NotesListScreen> {
     super.dispose();
   }
 
+  void _editNote(VisitNote note) {
+    Navigator.of(context).pushNamed(
+      AppRoutes.editNote,
+      arguments: note,
+    );
+  }
+
+  void _confirmDelete(VisitNote note) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: Container(
+          width: 48,
+          height: 48,
+          decoration: const BoxDecoration(
+            color: AppColors.errorContainer,
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(
+            Icons.delete_outline_rounded,
+            color: AppColors.error,
+          ),
+        ),
+        title: const Text('Delete visit note?'),
+        content: Text(
+          'Remove "${note.title}" from your visit notes? This cannot be undone.',
+          textAlign: TextAlign.center,
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          OutlinedButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: AppColors.pureWhite,
+            ),
+            onPressed: () {
+              widget.notesService.deleteNote(note.id);
+              Navigator.of(dialogContext).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Visit note deleted.')),
+              );
+            },
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -98,7 +151,7 @@ class _NotesListScreenState extends State<NotesListScreen> {
                       controller: _searchController,
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
-                        hintText: 'Search title, client, or location',
+                        hintText: 'Search office, purpose, or documents...',
                         prefixIcon: const Icon(Icons.search_rounded),
                         suffixIcon: _searchController.text.isEmpty
                             ? null
@@ -168,6 +221,8 @@ class _NotesListScreenState extends State<NotesListScreen> {
                               AppRoutes.noteDetail,
                               arguments: note,
                             ),
+                            onEdit: () => _editNote(note),
+                            onDelete: () => _confirmDelete(note),
                           );
                         },
                       ),

@@ -485,7 +485,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       title: Text('Storage Mode', style: textTheme.titleSmall),
                       subtitle: Text(
-                        'Checklists saved on device via SharedPreferences',
+                        'Notes, checklists & favourites saved via SharedPreferences',
                         style: textTheme.bodySmall,
                       ),
                     ),

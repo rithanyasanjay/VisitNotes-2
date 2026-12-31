@@ -38,6 +38,7 @@ abstract final class AppRoutes {
   static const String home = '/';
   static const String noteDetail = '/note-detail';
   static const String createNote = '/create-note';
+  static const String editNote = '/edit-note';
   static const String categoryServices = '/category-services';
   static const String searchServices = '/search-services';
   static const String serviceDetail = '/service-detail';
@@ -87,11 +88,23 @@ abstract final class AppRoutes {
         final prefillService = settings.arguments is GovernmentService
             ? settings.arguments as GovernmentService
             : null;
+        final existingNote =
+            settings.arguments is VisitNote ? settings.arguments as VisitNote : null;
         return MaterialPageRoute<VisitNote?>(
           settings: settings,
           builder: (_) => CreateNoteScreen(
             notesService: notesService,
             prefillService: prefillService,
+            existingNote: existingNote,
+          ),
+        );
+      case editNote:
+        final existingNote = settings.arguments as VisitNote;
+        return MaterialPageRoute<VisitNote?>(
+          settings: settings,
+          builder: (_) => CreateNoteScreen(
+            notesService: notesService,
+            existingNote: existingNote,
           ),
         );
       case categoryServices:

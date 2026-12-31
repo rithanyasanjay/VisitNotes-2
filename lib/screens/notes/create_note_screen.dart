@@ -10,10 +10,12 @@ class CreateNoteScreen extends StatefulWidget {
     super.key,
     required this.notesService,
     this.prefillService,
+    this.existingNote,
   });
 
   final VisitNotesService notesService;
   final GovernmentService? prefillService;
+  final VisitNote? existingNote;
 
   @override
   State<CreateNoteScreen> createState() => _CreateNoteScreenState();
@@ -24,8 +26,9 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
   final _titleController = TextEditingController();
   final _clientController = TextEditingController();
   final _locationController = TextEditingController();
-  final _summaryController = TextEditingController();
-  final _actionItemsController = TextEditingController();
+  final _purposeController = TextEditingController();
+  final _documentInputController = TextEditingController();
+  final _additionalNotesController = TextEditingController();
 
   static const _categories = [
     'Aadhaar',
@@ -46,19 +49,34 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
   String _selectedCategory = _categories.first;
   VisitStatus _selectedStatus = VisitStatus.pending;
   DateTime _selectedDate = DateTime.now();
+  final List<String> _requiredDocuments = [];
+
+  bool get _isEditing => widget.existingNote != null;
 
   @override
   void initState() {
     super.initState();
+    final existing = widget.existingNote;
     final service = widget.prefillService;
-    if (service != null) {
+
+    if (existing != null) {
+      _titleController.text = existing.title;
+      _clientController.text = existing.clientName;
+      _locationController.text = existing.location;
+      _purposeController.text = existing.summary;
+      _additionalNotesController.text = existing.additionalNotes;
+      _selectedDate = existing.visitDate;
+      _selectedStatus = existing.status;
+      _requiredDocuments.addAll(existing.actionItems);
+      _selectedCategory = _categories.contains(existing.category)
+          ? existing.category
+          : _categories.first;
+    } else if (service != null) {
       _titleController.text = service.title;
       _clientController.text = service.department;
       _locationController.text = service.officeLocation;
-      _summaryController.text = service.description;
-      _actionItemsController.text = service.requiredDocuments
-          .map((doc) => 'Bring $doc')
-          .join('\n');
+      _purposeController.text = service.description;
+      _requiredDocuments.addAll(service.requiredDocuments);
       if (_categories.contains(service.categoryLabel)) {
         _selectedCategory = service.categoryLabel;
       }
@@ -70,8 +88,9 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
     _titleController.dispose();
     _clientController.dispose();
     _locationController.dispose();
-    _summaryController.dispose();
-    _actionItemsController.dispose();
+    _purposeController.dispose();
+    _documentInputController.dispose();
+    _additionalNotesController.dispose();
     super.dispose();
   }
 
@@ -87,30 +106,113 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
     }
   }
 
+  void _addDocumentItem() {
+    final text = _documentInputController.text.trim();
+    if (text.isEmpty) return;
+    setState(() {
+      _requiredDocuments.add(text);
+      _documentInputController.clear();
+    });
+  }
+
+  void _removeDocumentItem(int index) {
+    setState(() => _requiredDocuments.removeAt(index));
+  }
+
+  void _confirmDelete() {
+    final existing = widget.existingNote;
+    if (existing == null) return;
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: Container(
+          width: 48,
+          height: 48,
+          decoration: const BoxDecoration(
+            color: AppColors.errorContainer,
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(
+            Icons.delete_outline_rounded,
+            color: AppColors.error,
+          ),
+        ),
+        title: const Text('Delete visit note?'),
+        content: Text(
+          'Remove "${existing.title}" from your visit notes? This cannot be undone.',
+          textAlign: TextAlign.center,
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          OutlinedButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: AppColors.pureWhite,
+            ),
+            onPressed: () {
+              widget.notesService.deleteNote(existing.id);
+              Navigator.of(dialogContext).pop();
+              Navigator.of(context).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Visit note deleted.')),
+              );
+            },
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _saveNote() {
+    // Capture any pending typed document before validating/saving.
+    final pendingDoc = _documentInputController.text.trim();
+    if (pendingDoc.isNotEmpty) {
+      _requiredDocuments.add(pendingDoc);
+      _documentInputController.clear();
+    }
+
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    final actionItems = _actionItemsController.text
-        .split('\n')
-        .map((line) => line.trim())
-        .where((line) => line.isNotEmpty)
-        .toList();
-
-    final created = widget.notesService.addNote(
-      title: _titleController.text,
-      clientName: _clientController.text,
-      location: _locationController.text,
-      category: _selectedCategory,
-      visitDate: _selectedDate,
-      summary: _summaryController.text,
-      status: _selectedStatus,
-      actionItems: actionItems,
-    );
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Visit note saved.')),
-    );
-    Navigator.of(context).pop(created);
+    if (_isEditing) {
+      final updated = widget.notesService.updateNote(
+        id: widget.existingNote!.id,
+        title: _titleController.text,
+        clientName: _clientController.text,
+        location: _locationController.text,
+        category: _selectedCategory,
+        visitDate: _selectedDate,
+        summary: _purposeController.text,
+        status: _selectedStatus,
+        actionItems: List<String>.from(_requiredDocuments),
+        additionalNotes: _additionalNotesController.text,
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Visit note updated.')),
+      );
+      Navigator.of(context).pop(updated);
+    } else {
+      final created = widget.notesService.addNote(
+        title: _titleController.text,
+        clientName: _clientController.text,
+        location: _locationController.text,
+        category: _selectedCategory,
+        visitDate: _selectedDate,
+        summary: _purposeController.text,
+        status: _selectedStatus,
+        actionItems: List<String>.from(_requiredDocuments),
+        additionalNotes: _additionalNotesController.text,
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Visit note saved.')),
+      );
+      Navigator.of(context).pop(created);
+    }
   }
 
   String _formatDate(DateTime date) {
@@ -139,7 +241,21 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('New Visit Note'),
+        title: Text(_isEditing ? 'Edit Visit Note' : 'New Visit Note'),
+        actions: [
+          if (_isEditing)
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.sm),
+              child: IconButton(
+                tooltip: 'Delete note',
+                onPressed: _confirmDelete,
+                icon: const Icon(
+                  Icons.delete_outline_rounded,
+                  color: AppColors.error,
+                ),
+              ),
+            ),
+        ],
       ),
       body: Form(
         key: _formKey,
@@ -153,13 +269,13 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
           children: [
             _FormSectionCard(
               icon: Icons.edit_note_rounded,
-              title: 'Visit Details',
+              title: 'Office Visit Details',
               children: [
                 TextFormField(
                   controller: _titleController,
                   decoration: const InputDecoration(
                     labelText: 'Visit Title',
-                    hintText: 'e.g., Quarterly Site Inspection',
+                    hintText: 'e.g., Aadhaar Address Update',
                     prefixIcon: Icon(Icons.title_rounded),
                   ),
                   textInputAction: TextInputAction.next,
@@ -171,26 +287,26 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
                 TextFormField(
                   controller: _clientController,
                   decoration: const InputDecoration(
-                    labelText: 'Client / Organization',
-                    hintText: 'e.g., Harborview Logistics',
-                    prefixIcon: Icon(Icons.business_rounded),
+                    labelText: 'Department / Office Name',
+                    hintText: 'e.g., Aadhaar Seva Kendra',
+                    prefixIcon: Icon(Icons.account_balance_rounded),
                   ),
                   textInputAction: TextInputAction.next,
                   validator: (value) => (value == null || value.trim().isEmpty)
-                      ? 'Please enter a client or organization name'
+                      ? 'Please enter the department or office name'
                       : null,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   controller: _locationController,
                   decoration: const InputDecoration(
-                    labelText: 'Location',
-                    hintText: 'e.g., Warehouse B, Dock 4',
+                    labelText: 'Office Address / Counter',
+                    hintText: 'e.g., Ground Floor, Counter 1',
                     prefixIcon: Icon(Icons.location_on_rounded),
                   ),
                   textInputAction: TextInputAction.next,
                   validator: (value) => (value == null || value.trim().isEmpty)
-                      ? 'Please enter a location'
+                      ? 'Please enter the office address or counter'
                       : null,
                 ),
               ],
@@ -198,50 +314,8 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
             const SizedBox(height: AppSpacing.md),
             _FormSectionCard(
               icon: Icons.tune_rounded,
-              title: 'Category & Schedule',
+              title: 'Visit Date & Status',
               children: [
-                DropdownButtonFormField<String>(
-                  initialValue: _selectedCategory,
-                  decoration: const InputDecoration(
-                    labelText: 'Category',
-                    prefixIcon: Icon(Icons.label_rounded),
-                  ),
-                  items: _categories
-                      .map(
-                        (category) => DropdownMenuItem(
-                          value: category,
-                          child: Text(category),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() => _selectedCategory = value);
-                    }
-                  },
-                ),
-                const SizedBox(height: AppSpacing.md),
-                DropdownButtonFormField<VisitStatus>(
-                  initialValue: _selectedStatus,
-                  decoration: const InputDecoration(
-                    labelText: 'Status',
-                    prefixIcon: Icon(Icons.flag_rounded),
-                  ),
-                  items: VisitStatus.values
-                      .map(
-                        (status) => DropdownMenuItem(
-                          value: status,
-                          child: Text(status.label),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() => _selectedStatus = value);
-                    }
-                  },
-                ),
-                const SizedBox(height: AppSpacing.md),
                 Material(
                   color: isDark
                       ? AppColors.darkSurfaceHigh
@@ -278,7 +352,7 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Visit Date',
+                                  'Office Visit Date',
                                   style: textTheme.labelSmall,
                                 ),
                                 const SizedBox(height: 2),
@@ -301,33 +375,194 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
                     ),
                   ),
                 ),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<String>(
+                  initialValue: _selectedCategory,
+                  decoration: const InputDecoration(
+                    labelText: 'Service Category',
+                    prefixIcon: Icon(Icons.label_rounded),
+                  ),
+                  items: _categories
+                      .map(
+                        (category) => DropdownMenuItem(
+                          value: category,
+                          child: Text(category),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _selectedCategory = value);
+                    }
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<VisitStatus>(
+                  initialValue: _selectedStatus,
+                  decoration: const InputDecoration(
+                    labelText: 'Visit Status',
+                    prefixIcon: Icon(Icons.flag_rounded),
+                  ),
+                  items: VisitStatus.values
+                      .map(
+                        (status) => DropdownMenuItem(
+                          value: status,
+                          child: Text(status.label),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _selectedStatus = value);
+                    }
+                  },
+                ),
               ],
             ),
             const SizedBox(height: AppSpacing.md),
             _FormSectionCard(
-              icon: Icons.notes_rounded,
-              title: 'Summary & Action Items',
+              icon: Icons.assignment_rounded,
+              title: 'Purpose of Visit',
               children: [
                 TextFormField(
-                  controller: _summaryController,
-                  maxLines: 4,
+                  controller: _purposeController,
+                  maxLines: 3,
                   decoration: const InputDecoration(
-                    labelText: 'Visit Summary',
+                    labelText: 'Purpose',
                     hintText:
-                        'Record key observations, decisions, and outcomes...',
+                        'Describe why you are visiting this office (e.g., address update, renewal, verification)...',
                     alignLabelWithHint: true,
                   ),
                   validator: (value) => (value == null || value.trim().isEmpty)
-                      ? 'Please add a short summary'
+                      ? 'Please enter the purpose of your visit'
                       : null,
                 ),
-                const SizedBox(height: AppSpacing.md),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            _FormSectionCard(
+              icon: Icons.checklist_rounded,
+              title: 'Required Documents',
+              trailing: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                decoration: BoxDecoration(
+                  color:
+                      isDark ? AppColors.darkSurfaceHigh : AppColors.tealSoft,
+                  borderRadius: BorderRadius.circular(AppRadii.pill),
+                ),
+                child: Text(
+                  '${_requiredDocuments.length}',
+                  style: textTheme.labelSmall?.copyWith(
+                    color: isDark ? AppColors.tealBright : AppColors.tealDark,
+                  ),
+                ),
+              ),
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _documentInputController,
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => _addDocumentItem(),
+                        decoration: const InputDecoration(
+                          hintText: 'Add a required document...',
+                          prefixIcon: Icon(Icons.description_outlined),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      onPressed: _addDocumentItem,
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(52, 52),
+                        padding: EdgeInsets.zero,
+                        backgroundColor: isDark
+                            ? AppColors.tealBright
+                            : AppColors.tealPrimary,
+                        foregroundColor: isDark
+                            ? AppColors.navyDeep
+                            : AppColors.pureWhite,
+                      ),
+                      child: const Icon(Icons.add_rounded),
+                    ),
+                  ],
+                ),
+                if (_requiredDocuments.isEmpty) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    'No documents added yet. Add ID proofs, forms, or receipts needed for this visit.',
+                    style: textTheme.bodySmall,
+                  ),
+                ] else ...[
+                  const SizedBox(height: 12),
+                  for (int i = 0; i < _requiredDocuments.length; i++) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? AppColors.darkSurfaceHigh
+                            : AppColors.offWhiteCanvas,
+                        borderRadius: BorderRadius.circular(AppRadii.sm),
+                        border: Border.all(
+                          color: isDark
+                              ? AppColors.darkBorder
+                              : AppColors.borderLight,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.description_rounded,
+                            size: 18,
+                            color: isDark
+                                ? AppColors.tealBright
+                                : AppColors.tealPrimary,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              _requiredDocuments[i],
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Remove document',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () => _removeDocumentItem(i),
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: AppColors.error,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (i != _requiredDocuments.length - 1)
+                      const SizedBox(height: 8),
+                  ],
+                ],
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            _FormSectionCard(
+              icon: Icons.sticky_note_2_rounded,
+              title: 'Additional Notes',
+              children: [
                 TextFormField(
-                  controller: _actionItemsController,
-                  maxLines: 3,
+                  controller: _additionalNotesController,
+                  maxLines: 4,
                   decoration: const InputDecoration(
-                    labelText: 'Action Items (Optional)',
-                    hintText: 'One item per line',
+                    labelText: 'Additional Notes (Optional)',
+                    hintText:
+                        'Add token number, officer name, fee reminders, or follow-up instructions...',
                     alignLabelWithHint: true,
                   ),
                 ),
@@ -336,9 +571,29 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
             const SizedBox(height: AppSpacing.lg),
             FilledButton.icon(
               onPressed: _saveNote,
+              style: FilledButton.styleFrom(
+                backgroundColor:
+                    isDark ? AppColors.tealBright : AppColors.tealPrimary,
+                foregroundColor:
+                    isDark ? AppColors.navyDeep : AppColors.pureWhite,
+              ),
               icon: const Icon(Icons.save_rounded),
-              label: const Text('Save Visit Note'),
+              label: Text(_isEditing ? 'Update Visit Note' : 'Save Visit Note'),
             ),
+            if (_isEditing) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.error,
+                  side: BorderSide(
+                    color: AppColors.error.withValues(alpha: 0.35),
+                  ),
+                ),
+                onPressed: _confirmDelete,
+                icon: const Icon(Icons.delete_outline_rounded, size: 19),
+                label: const Text('Delete Visit Note'),
+              ),
+            ],
           ],
         ),
       ),
@@ -351,11 +606,13 @@ class _FormSectionCard extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.children,
+    this.trailing,
   });
 
   final IconData icon;
   final String title;
   final List<Widget> children;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -394,7 +651,8 @@ class _FormSectionCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 10),
-                Text(title, style: textTheme.titleMedium),
+                Expanded(child: Text(title, style: textTheme.titleMedium)),
+                if (trailing != null) trailing!,
               ],
             ),
             const SizedBox(height: AppSpacing.md),

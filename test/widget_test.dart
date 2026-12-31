@@ -341,4 +341,79 @@ void main() {
 
     expect(find.text('No saved services yet'), findsOneWidget);
   });
+
+  testWidgets('Visit Notes supports add, edit, and delete workflow',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const VisitNotesApp());
+
+    await tester.tap(find.text('Notes'));
+    await tester.pumpAndSettle();
+
+    // Open New Note form
+    await tester.tap(find.text('New Note'));
+    await tester.pumpAndSettle();
+    expect(find.text('New Visit Note'), findsOneWidget);
+    expect(find.text('Office Visit Date'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Visit Title'),
+      'PAN Card Office Visit',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Department / Office Name'),
+      'Income Tax Facilitation Center',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Office Address / Counter'),
+      'TIN-FC Desk, Window 2',
+    );
+
+    await tester.scrollUntilVisible(
+      find.widgetWithText(TextFormField, 'Purpose'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Purpose'),
+      'Submit PAN correction form and verify documents.',
+    );
+
+    await tester.scrollUntilVisible(
+      find.text('Save Visit Note'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Save Visit Note'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('PAN Card Office Visit'), findsOneWidget);
+
+    // Edit the created note
+    await tester.tap(find.byTooltip('Edit visit note').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Visit Note'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Visit Title'),
+      'PAN Correction Follow-up',
+    );
+    await tester.scrollUntilVisible(
+      find.text('Update Visit Note'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Update Visit Note'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('PAN Correction Follow-up'), findsOneWidget);
+
+    // Delete the edited note
+    await tester.tap(find.byTooltip('Delete visit note').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Delete visit note?'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('PAN Correction Follow-up'), findsNothing);
+  });
 }

@@ -27,6 +27,7 @@ class _VisitNotesAppState extends State<VisitNotesApp> {
   @override
   void initState() {
     super.initState();
+    _notesService.load();
     _checklistService.load();
     _favoritesService.load();
   }

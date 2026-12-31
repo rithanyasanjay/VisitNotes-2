@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../models/visit_note.dart';
+import '../../routes/app_routes.dart';
 import '../../services/visit_notes_service.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/status_badge.dart';
@@ -15,6 +16,13 @@ class NoteDetailScreen extends StatelessWidget {
 
   final String noteId;
   final VisitNotesService notesService;
+
+  void _editNote(BuildContext context, VisitNote note) {
+    Navigator.of(context).pushNamed(
+      AppRoutes.editNote,
+      arguments: note,
+    );
+  }
 
   void _confirmDelete(BuildContext context, VisitNote note) {
     showDialog<void>(
@@ -91,6 +99,24 @@ class NoteDetailScreen extends StatelessWidget {
           appBar: AppBar(
             title: const Text('Visit Details'),
             actions: [
+              IconButton(
+                tooltip: 'Edit note',
+                onPressed: () => _editNote(context, note),
+                icon: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color:
+                        isDark ? AppColors.darkSurfaceHigh : AppColors.tealSoft,
+                    borderRadius: BorderRadius.circular(AppRadii.sm),
+                  ),
+                  child: Icon(
+                    Icons.edit_rounded,
+                    size: 18,
+                    color: isDark ? AppColors.tealBright : AppColors.tealDark,
+                  ),
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.only(right: AppSpacing.sm),
                 child: IconButton(
@@ -175,7 +201,7 @@ class NoteDetailScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              // Metadata Card
+              // Office Metadata Card
               DecoratedBox(
                 decoration: BoxDecoration(
                   color: colorScheme.surface,
@@ -191,8 +217,17 @@ class NoteDetailScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       _MetaTile(
-                        icon: Icons.business_rounded,
-                        label: 'Client / Organization',
+                        icon: Icons.calendar_today_rounded,
+                        label: 'Office Visit Date',
+                        value: note.formattedDate,
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Divider(),
+                      ),
+                      _MetaTile(
+                        icon: Icons.account_balance_rounded,
+                        label: 'Department / Office',
                         value: note.clientName,
                       ),
                       const Padding(
@@ -201,24 +236,15 @@ class NoteDetailScreen extends StatelessWidget {
                       ),
                       _MetaTile(
                         icon: Icons.location_on_rounded,
-                        label: 'Location',
+                        label: 'Office Address / Counter',
                         value: note.location,
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 12),
-                        child: Divider(),
-                      ),
-                      _MetaTile(
-                        icon: Icons.calendar_today_rounded,
-                        label: 'Visit Date',
-                        value: note.formattedDate,
                       ),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              // Summary Card
+              // Purpose of Visit Card
               DecoratedBox(
                 decoration: BoxDecoration(
                   color: colorScheme.surface,
@@ -237,14 +263,14 @@ class NoteDetailScreen extends StatelessWidget {
                       Row(
                         children: [
                           Icon(
-                            Icons.notes_rounded,
+                            Icons.assignment_rounded,
                             size: 20,
                             color: isDark
                                 ? AppColors.tealBright
                                 : AppColors.tealPrimary,
                           ),
                           const SizedBox(width: 8),
-                          Text('Visit Summary', style: textTheme.titleMedium),
+                          Text('Purpose of Visit', style: textTheme.titleMedium),
                         ],
                       ),
                       const SizedBox(height: 12),
@@ -287,7 +313,10 @@ class NoteDetailScreen extends StatelessWidget {
                                   : AppColors.tealPrimary,
                             ),
                             const SizedBox(width: 8),
-                            Text('Action Items', style: textTheme.titleMedium),
+                            Text(
+                              'Required Documents',
+                              style: textTheme.titleMedium,
+                            ),
                             const Spacer(),
                             Container(
                               padding: const EdgeInsets.symmetric(
@@ -328,7 +357,7 @@ class NoteDetailScreen extends StatelessWidget {
                                 Icon(
                                   isCompleted
                                       ? Icons.check_circle_rounded
-                                      : Icons.radio_button_unchecked_rounded,
+                                      : Icons.description_outlined,
                                   size: 19,
                                   color: isDark
                                       ? AppColors.tealBright
@@ -349,6 +378,63 @@ class NoteDetailScreen extends StatelessWidget {
                           if (i != note.actionItems.length - 1)
                             const SizedBox(height: 8),
                         ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+              if (note.additionalNotes.trim().isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.md),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colorScheme.surface,
+                    borderRadius: BorderRadius.circular(AppRadii.lg),
+                    border: Border.all(
+                      color: isDark
+                          ? AppColors.darkBorder
+                          : AppColors.borderLight,
+                    ),
+                    boxShadow: AppShadows.softCard(isDark: isDark),
+                  ),
+                  child: Padding(
+                    padding: AppSpacing.cardPaddingLg,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.sticky_note_2_rounded,
+                              size: 20,
+                              color: isDark
+                                  ? AppColors.tealBright
+                                  : AppColors.tealPrimary,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Additional Notes',
+                              style: textTheme.titleMedium,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? AppColors.darkSurfaceHigh
+                                : AppColors.offWhiteCanvas,
+                            borderRadius: BorderRadius.circular(AppRadii.md),
+                          ),
+                          child: Text(
+                            note.additionalNotes,
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              height: 1.55,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -389,16 +475,31 @@ class NoteDetailScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.error,
-                  side: BorderSide(
-                    color: AppColors.error.withValues(alpha: 0.35),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _editNote(context, note),
+                      icon: const Icon(Icons.edit_rounded, size: 18),
+                      label: const Text('Edit Note'),
+                    ),
                   ),
-                ),
-                onPressed: () => _confirmDelete(context, note),
-                icon: const Icon(Icons.delete_outline_rounded, size: 19),
-                label: const Text('Delete Visit Note'),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.error,
+                        side: BorderSide(
+                          color: AppColors.error.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      onPressed: () => _confirmDelete(context, note),
+                      icon:
+                          const Icon(Icons.delete_outline_rounded, size: 19),
+                      label: const Text('Delete'),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
