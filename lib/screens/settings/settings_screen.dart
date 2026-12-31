@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
+import '../../routes/app_routes.dart';
+import '../../services/auth_service.dart';
 import '../../services/document_checklist_service.dart';
 import '../../services/visit_notes_service.dart';
 import '../../widgets/app_logo.dart';
@@ -12,12 +14,14 @@ class SettingsScreen extends StatefulWidget {
     super.key,
     required this.notesService,
     required this.checklistService,
+    required this.authService,
     required this.isDarkMode,
     required this.onThemeChanged,
   });
 
   final VisitNotesService notesService;
   final DocumentChecklistService checklistService;
+  final AuthService authService;
   final bool isDarkMode;
   final ValueChanged<bool> onThemeChanged;
 
@@ -42,8 +46,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         listenable: Listenable.merge([
           widget.notesService,
           widget.checklistService,
+          widget.authService,
         ]),
         builder: (context, _) {
+          final currentUser = widget.authService.currentUser;
           return ListView(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.md,
@@ -91,6 +97,140 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                   ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              const SectionHeader(title: 'Account'),
+              const SizedBox(height: AppSpacing.sm + 4),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colorScheme.surface,
+                  borderRadius: BorderRadius.circular(AppRadii.lg),
+                  border: Border.all(
+                    color:
+                        isDark ? AppColors.darkBorder : AppColors.borderLight,
+                  ),
+                  boxShadow: AppShadows.softCard(isDark: isDark),
+                ),
+                child: Padding(
+                  padding: AppSpacing.cardPaddingLg,
+                  child: currentUser != null
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  width: 48,
+                                  height: 48,
+                                  decoration: const BoxDecoration(
+                                    gradient: AppColors.tealGradient,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      currentUser.initials,
+                                      style: const TextStyle(
+                                        color: AppColors.pureWhite,
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        currentUser.fullName,
+                                        style: textTheme.titleMedium,
+                                      ),
+                                      Text(
+                                        currentUser.email,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: textTheme.bodySmall,
+                                      ),
+                                      Text(
+                                        '+91 ${currentUser.mobileNumber}',
+                                        style: textTheme.bodySmall?.copyWith(
+                                          color: isDark
+                                              ? AppColors.tealBright
+                                              : AppColors.tealDark,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            OutlinedButton.icon(
+                              onPressed: () {
+                                widget.authService.logout();
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Signed out successfully.'),
+                                  ),
+                                );
+                              },
+                              icon: const Icon(Icons.logout_rounded, size: 19),
+                              label: const Text('Sign Out'),
+                            ),
+                          ],
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              'Sign in to manage your profile',
+                              style: textTheme.titleSmall,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Access login, registration, and password recovery screens.',
+                              style: textTheme.bodySmall,
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: FilledButton.icon(
+                                    onPressed: () => Navigator.of(context)
+                                        .pushNamed(AppRoutes.login),
+                                    icon: const Icon(
+                                      Icons.login_rounded,
+                                      size: 18,
+                                    ),
+                                    label: const Text('Sign In'),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: OutlinedButton.icon(
+                                    onPressed: () => Navigator.of(context)
+                                        .pushNamed(AppRoutes.register),
+                                    icon: const Icon(
+                                      Icons.person_add_alt_1_rounded,
+                                      size: 18,
+                                    ),
+                                    label: const Text('Register'),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            TextButton(
+                              onPressed: () => Navigator.of(context)
+                                  .pushNamed(AppRoutes.forgotPassword),
+                              child: const Text('Forgot Password?'),
+                            ),
+                          ],
+                        ),
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),

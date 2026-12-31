@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
 import 'routes/app_routes.dart';
+import 'services/auth_service.dart';
 import 'services/document_checklist_service.dart';
 import 'services/guide_progress_service.dart';
 import 'services/visit_notes_service.dart';
@@ -18,6 +19,7 @@ class _VisitNotesAppState extends State<VisitNotesApp> {
   final VisitNotesService _notesService = VisitNotesService();
   final GuideProgressService _guideProgressService = GuideProgressService();
   final DocumentChecklistService _checklistService = DocumentChecklistService();
+  final AuthService _authService = AuthService();
   bool _isDarkMode = false;
 
   @override
@@ -31,6 +33,7 @@ class _VisitNotesAppState extends State<VisitNotesApp> {
     _notesService.dispose();
     _guideProgressService.dispose();
     _checklistService.dispose();
+    _authService.dispose();
     super.dispose();
   }
 
@@ -52,6 +55,7 @@ class _VisitNotesAppState extends State<VisitNotesApp> {
         notesService: _notesService,
         guideProgress: _guideProgressService,
         checklistService: _checklistService,
+        authService: _authService,
         isDarkMode: _isDarkMode,
         onThemeChanged: _handleThemeChanged,
       ),

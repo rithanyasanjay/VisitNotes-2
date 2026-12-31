@@ -53,6 +53,11 @@ void main() {
 
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Dark Mode'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Dark Mode'), findsOneWidget);
   });
 
@@ -224,5 +229,56 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Working Hours'), findsOneWidget);
+  });
+
+  testWidgets('Login, registration, and forgot password screens work',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const VisitNotesApp());
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    // Open Login and verify validation + password visibility toggle
+    await tester.tap(find.text('Sign In'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back!'), findsOneWidget);
+    expect(find.byTooltip('Show password'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Show password'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Hide password'), findsOneWidget);
+
+    // Open Forgot Password from Login
+    await tester.ensureVisible(find.text('Forgot Password?'));
+    await tester.tap(find.text('Forgot Password?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reset your password'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField), 'user@example.com');
+    await tester.tap(find.text('Send Reset Link'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reset Instructions Sent'), findsOneWidget);
+
+    await tester.tap(find.text('Back to Sign In'));
+    await tester.pumpAndSettle();
+
+    // Switch to Registration screen
+    await tester.scrollUntilVisible(
+      find.text('Create Account'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Create Account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Full Name'), findsOneWidget);
+    expect(find.text('Email Address'), findsOneWidget);
+    expect(find.text('Mobile Number'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Confirm Password'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Confirm Password'), findsOneWidget);
   });
 }

@@ -4,6 +4,9 @@ import '../models/government_office.dart';
 import '../models/government_service.dart';
 import '../models/visit_note.dart';
 import '../screens/app_shell.dart';
+import '../screens/auth/forgot_password_screen.dart';
+import '../screens/auth/login_screen.dart';
+import '../screens/auth/register_screen.dart';
 import '../screens/notes/create_note_screen.dart';
 import '../screens/notes/note_detail_screen.dart';
 import '../screens/offices/office_detail_screen.dart';
@@ -13,6 +16,7 @@ import '../screens/services/category_services_screen.dart';
 import '../screens/services/document_checklist_screen.dart';
 import '../screens/services/search_services_screen.dart';
 import '../screens/services/service_detail_screen.dart';
+import '../services/auth_service.dart';
 import '../services/document_checklist_service.dart';
 import '../services/guide_progress_service.dart';
 import '../services/visit_notes_service.dart';
@@ -38,12 +42,16 @@ abstract final class AppRoutes {
   static const String documentChecklist = '/document-checklist';
   static const String officesDirectory = '/offices-directory';
   static const String officeDetail = '/office-detail';
+  static const String login = '/login';
+  static const String register = '/register';
+  static const String forgotPassword = '/forgot-password';
 
   static Route<dynamic> onGenerateRoute(
     RouteSettings settings, {
     required VisitNotesService notesService,
     required GuideProgressService guideProgress,
     required DocumentChecklistService checklistService,
+    required AuthService authService,
     required bool isDarkMode,
     required ValueChanged<bool> onThemeChanged,
   }) {
@@ -54,6 +62,7 @@ abstract final class AppRoutes {
           builder: (_) => AppShell(
             notesService: notesService,
             checklistService: checklistService,
+            authService: authService,
             isDarkMode: isDarkMode,
             onThemeChanged: onThemeChanged,
           ),
@@ -138,12 +147,34 @@ abstract final class AppRoutes {
           settings: settings,
           builder: (_) => OfficeDetailScreen(office: office),
         );
+      case login:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => LoginScreen(authService: authService),
+        );
+      case register:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => RegisterScreen(authService: authService),
+        );
+      case forgotPassword:
+        final initialIdentifier = settings.arguments is String
+            ? settings.arguments as String
+            : '';
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => ForgotPasswordScreen(
+            authService: authService,
+            initialIdentifier: initialIdentifier,
+          ),
+        );
       default:
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => AppShell(
             notesService: notesService,
             checklistService: checklistService,
+            authService: authService,
             isDarkMode: isDarkMode,
             onThemeChanged: onThemeChanged,
           ),
