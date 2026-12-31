@@ -2,18 +2,48 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/utils/form_validators.dart';
 
+class AppLanguageOption {
+  const AppLanguageOption({
+    required this.name,
+    required this.nativeName,
+    required this.code,
+  });
+
+  final String name;
+  final String nativeName;
+  final String code;
+}
+
 class AuthUser {
   const AuthUser({
     required this.fullName,
     required this.email,
     required this.mobileNumber,
     required this.createdAt,
+    this.avatarPresetIndex = 0,
   });
 
   final String fullName;
   final String email;
   final String mobileNumber;
   final DateTime createdAt;
+  final int avatarPresetIndex;
+
+  AuthUser copyWith({
+    String? fullName,
+    String? email,
+    String? mobileNumber,
+    DateTime? createdAt,
+    int? avatarPresetIndex,
+  }) {
+    return AuthUser(
+      fullName: fullName ?? this.fullName,
+      email: email ?? this.email,
+      mobileNumber: mobileNumber ?? this.mobileNumber,
+      createdAt: createdAt ?? this.createdAt,
+      avatarPresetIndex: avatarPresetIndex ?? this.avatarPresetIndex,
+    );
+  }
 
   String get initials {
     final parts = fullName
@@ -38,24 +68,46 @@ class AuthResult {
 }
 
 class _StoredAccount {
-  const _StoredAccount({
+  _StoredAccount({
     required this.user,
     required this.passwordDigest,
   });
 
-  final AuthUser user;
+  AuthUser user;
   final String passwordDigest;
 }
 
-/// Local demo authentication state manager for Visit Notes 2.0.
-/// Note: Stores hashed credentials in memory only; connect to a secure backend
+/// Local demo authentication & profile manager for Visit Notes 2.0.
+/// Stores hashed credentials in memory only; connect to a secure backend
 /// before shipping multi-user production authentication.
 class AuthService extends ChangeNotifier {
+  static const List<AppLanguageOption> supportedLanguages = [
+    AppLanguageOption(name: 'English', nativeName: 'English', code: 'en'),
+    AppLanguageOption(name: 'Tamil', nativeName: 'தமிழ்', code: 'ta'),
+    AppLanguageOption(name: 'Hindi', nativeName: 'हिन्दी', code: 'hi'),
+    AppLanguageOption(name: 'Telugu', nativeName: 'తెలుగు', code: 'te'),
+    AppLanguageOption(name: 'Malayalam', nativeName: 'മലയാളം', code: 'ml'),
+    AppLanguageOption(name: 'Kannada', nativeName: 'ಕನ್ನಡ', code: 'kn'),
+  ];
+
   final List<_StoredAccount> _accounts = [];
   AuthUser? _currentUser;
+  String _selectedLanguage = 'English';
 
   AuthUser? get currentUser => _currentUser;
   bool get isSignedIn => _currentUser != null;
+  String get selectedLanguage => _selectedLanguage;
+
+  AppLanguageOption get selectedLanguageOption => supportedLanguages.firstWhere(
+        (lang) => lang.name == _selectedLanguage,
+        orElse: () => supportedLanguages.first,
+      );
+
+  void setLanguage(String languageName) {
+    if (_selectedLanguage == languageName) return;
+    _selectedLanguage = languageName;
+    notifyListeners();
+  }
 
   String _digest(String rawPassword, String emailKey) {
     final input = 'vn2::$emailKey::$rawPassword';
@@ -160,6 +212,82 @@ class AuthService extends ChangeNotifier {
     );
   }
 
+  AuthResult updateProfile({
+    required String fullName,
+    required String email,
+    required String mobileNumber,
+    required int avatarPresetIndex,
+  }) {
+    final current = _currentUser;
+    if (current == null) {
+      return const AuthResult(
+        success: false,
+        message: 'Please sign in first to update your profile.',
+      );
+    }
+
+    final cleanName = fullName.trim();
+    final cleanEmail = email.trim().toLowerCase();
+    final cleanMobile = FormValidators.normalizeMobile(mobileNumber);
+
+    for (final account in _accounts) {
+      final isSelf = account.user.email == current.email &&
+          account.user.createdAt == current.createdAt;
+      if (isSelf) continue;
+
+      if (account.user.email.toLowerCase() == cleanEmail) {
+        return const AuthResult(
+          success: false,
+          message: 'That email address is already linked to another account.',
+        );
+      }
+      if (account.user.mobileNumber == cleanMobile) {
+        return const AuthResult(
+          success: false,
+          message: 'That mobile number is already linked to another account.',
+        );
+      }
+    }
+
+    final updated = current.copyWith(
+      fullName: cleanName,
+      email: cleanEmail,
+      mobileNumber: cleanMobile,
+      avatarPresetIndex: avatarPresetIndex,
+    );
+
+    for (final account in _accounts) {
+      if (account.user.email == current.email &&
+          account.user.createdAt == current.createdAt) {
+        account.user = updated;
+        break;
+      }
+    }
+
+    _currentUser = updated;
+    notifyListeners();
+
+    return const AuthResult(
+      success: true,
+      message: 'Profile updated successfully.',
+    );
+  }
+
+  void updateAvatar(int presetIndex) {
+    final current = _currentUser;
+    if (current == null) return;
+    final updated = current.copyWith(avatarPresetIndex: presetIndex);
+    for (final account in _accounts) {
+      if (account.user.email == current.email &&
+          account.user.createdAt == current.createdAt) {
+        account.user = updated;
+        break;
+      }
+    }
+    _currentUser = updated;
+    notifyListeners();
+  }
+
   AuthResult requestPasswordReset(String identifier) {
     final trimmed = identifier.trim();
     final masked = trimmed.contains('@')
@@ -167,7 +295,8 @@ class AuthService extends ChangeNotifier {
         : _maskMobile(FormValidators.normalizeMobile(trimmed));
     return AuthResult(
       success: true,
-      message: 'If an account matches, reset instructions have been sent to $masked.',
+      message:
+          'If an account matches, reset instructions have been sent to $masked.',
     );
   }
 

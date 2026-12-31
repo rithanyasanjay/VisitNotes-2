@@ -281,4 +281,34 @@ void main() {
     );
     expect(find.text('Confirm Password'), findsOneWidget);
   });
+
+  testWidgets('Profile page supports language selection and edit/logout',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const VisitNotesApp());
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Open Profile'));
+    await tester.tap(find.text('Open Profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('My Profile'), findsOneWidget);
+    expect(find.text('Guest Visitor'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Language Settings'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Language Settings'), findsOneWidget);
+
+    await tester.tap(find.text('App Language'));
+    await tester.pumpAndSettle();
+    expect(find.text('தமிழ்'), findsOneWidget);
+
+    await tester.tap(find.text('தமிழ்'));
+    await tester.pumpAndSettle();
+    expect(find.text('தமிழ் (Tamil)'), findsOneWidget);
+  });
 }

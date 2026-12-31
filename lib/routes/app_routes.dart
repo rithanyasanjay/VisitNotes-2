@@ -11,6 +11,7 @@ import '../screens/notes/create_note_screen.dart';
 import '../screens/notes/note_detail_screen.dart';
 import '../screens/offices/office_detail_screen.dart';
 import '../screens/offices/offices_directory_screen.dart';
+import '../screens/profile/profile_screen.dart';
 import '../screens/services/application_guide_screen.dart';
 import '../screens/services/category_services_screen.dart';
 import '../screens/services/document_checklist_screen.dart';
@@ -45,6 +46,7 @@ abstract final class AppRoutes {
   static const String login = '/login';
   static const String register = '/register';
   static const String forgotPassword = '/forgot-password';
+  static const String profile = '/profile';
 
   static Route<dynamic> onGenerateRoute(
     RouteSettings settings, {
@@ -166,6 +168,15 @@ abstract final class AppRoutes {
           builder: (_) => ForgotPasswordScreen(
             authService: authService,
             initialIdentifier: initialIdentifier,
+          ),
+        );
+      case profile:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => ProfileScreen(
+            authService: authService,
+            notesService: notesService,
+            checklistService: checklistService,
           ),
         );
       default:

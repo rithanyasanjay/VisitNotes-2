@@ -7,6 +7,7 @@ import '../../services/auth_service.dart';
 import '../../services/document_checklist_service.dart';
 import '../../services/visit_notes_service.dart';
 import '../../widgets/app_logo.dart';
+import '../../widgets/profile_avatar.dart';
 import '../../widgets/section_header.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -120,23 +121,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           children: [
                             Row(
                               children: [
-                                Container(
-                                  width: 48,
-                                  height: 48,
-                                  decoration: const BoxDecoration(
-                                    gradient: AppColors.tealGradient,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      currentUser.initials,
-                                      style: const TextStyle(
-                                        color: AppColors.pureWhite,
-                                        fontSize: 17,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
-                                  ),
+                                ProfileAvatar(
+                                  initials: currentUser.initials,
+                                  presetIndex: currentUser.avatarPresetIndex,
+                                  size: 50,
+                                  showBorder: false,
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
@@ -169,17 +158,47 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ],
                             ),
                             const SizedBox(height: AppSpacing.md),
-                            OutlinedButton.icon(
-                              onPressed: () {
-                                widget.authService.logout();
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Signed out successfully.'),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: FilledButton.icon(
+                                    onPressed: () => Navigator.of(context)
+                                        .pushNamed(AppRoutes.profile),
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: isDark
+                                          ? AppColors.tealBright
+                                          : AppColors.tealPrimary,
+                                      foregroundColor: isDark
+                                          ? AppColors.navyDeep
+                                          : AppColors.pureWhite,
+                                    ),
+                                    icon: const Icon(
+                                      Icons.person_rounded,
+                                      size: 19,
+                                    ),
+                                    label: const Text('View Profile'),
                                   ),
-                                );
-                              },
-                              icon: const Icon(Icons.logout_rounded, size: 19),
-                              label: const Text('Sign Out'),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: OutlinedButton.icon(
+                                    onPressed: () {
+                                      widget.authService.logout();
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content:
+                                              Text('Signed out successfully.'),
+                                        ),
+                                      );
+                                    },
+                                    icon: const Icon(
+                                      Icons.logout_rounded,
+                                      size: 19,
+                                    ),
+                                    label: const Text('Sign Out'),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         )
@@ -192,7 +211,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Access login, registration, and password recovery screens.',
+                              'Access login, registration, profile editing, and language settings.',
                               style: textTheme.bodySmall,
                             ),
                             const SizedBox(height: AppSpacing.md),
@@ -224,10 +243,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ],
                             ),
                             const SizedBox(height: 6),
-                            TextButton(
-                              onPressed: () => Navigator.of(context)
-                                  .pushNamed(AppRoutes.forgotPassword),
-                              child: const Text('Forgot Password?'),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                TextButton(
+                                  onPressed: () => Navigator.of(context)
+                                      .pushNamed(AppRoutes.profile),
+                                  child: const Text('Open Profile'),
+                                ),
+                                TextButton(
+                                  onPressed: () => Navigator.of(context)
+                                      .pushNamed(AppRoutes.forgotPassword),
+                                  child: const Text('Forgot Password?'),
+                                ),
+                              ],
                             ),
                           ],
                         ),
