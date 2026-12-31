@@ -1,16 +1,25 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:visit_notes_2/app.dart';
 
 void main() {
-  testWidgets('Visit Notes 2.0 renders shell and bottom navigation',
+  testWidgets('Visit Notes 2.0 renders home screen and bottom navigation',
       (WidgetTester tester) async {
     await tester.pumpWidget(const VisitNotesApp());
 
     expect(find.text('Visit Notes 2.0'), findsOneWidget);
+    expect(find.text('Service Categories'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Notes'), findsOneWidget);
     expect(find.text('Schedule'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Popular Government Services'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Popular Government Services'), findsOneWidget);
   });
 
   testWidgets('Navigating between tabs displays expected screens',

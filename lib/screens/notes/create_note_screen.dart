@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../models/government_service.dart';
 import '../../models/visit_note.dart';
 import '../../services/visit_notes_service.dart';
 
@@ -8,9 +9,11 @@ class CreateNoteScreen extends StatefulWidget {
   const CreateNoteScreen({
     super.key,
     required this.notesService,
+    this.prefillService,
   });
 
   final VisitNotesService notesService;
+  final GovernmentService? prefillService;
 
   @override
   State<CreateNoteScreen> createState() => _CreateNoteScreenState();
@@ -35,6 +38,24 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
   String _selectedCategory = _categories.first;
   VisitStatus _selectedStatus = VisitStatus.pending;
   DateTime _selectedDate = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    final service = widget.prefillService;
+    if (service != null) {
+      _titleController.text = service.title;
+      _clientController.text = service.department;
+      _locationController.text = service.officeLocation;
+      _summaryController.text = service.description;
+      _actionItemsController.text = service.requiredDocuments
+          .map((doc) => 'Bring $doc')
+          .join('\n');
+      if (_categories.contains(service.categoryLabel)) {
+        _selectedCategory = service.categoryLabel;
+      }
+    }
+  }
 
   @override
   void dispose() {

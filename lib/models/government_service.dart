@@ -1,0 +1,49 @@
+import 'package:material_ui/material_ui.dart';
+
+class ServiceCategory {
+  const ServiceCategory({
+    required this.id,
+    required this.name,
+    required this.subtitle,
+    required this.icon,
+    required this.accentColor,
+    required this.serviceCount,
+  });
+
+  final String id;
+  final String name;
+  final String subtitle;
+  final IconData icon;
+  final Color accentColor;
+  final int serviceCount;
+}
+
+class GovernmentService {
+  const GovernmentService({
+    required this.id,
+    required this.title,
+    required this.department,
+    required this.officeLocation,
+    required this.categoryId,
+    required this.categoryLabel,
+    required this.description,
+    required this.estimatedTime,
+    required this.icon,
+    required this.accentColor,
+    required this.requiredDocuments,
+    this.isPopular = false,
+  });
+
+  final String id;
+  final String title;
+  final String department;
+  final String officeLocation;
+  final String categoryId;
+  final String categoryLabel;
+  final String description;
+  final String estimatedTime;
+  final IconData icon;
+  final Color accentColor;
+  final List<String> requiredDocuments;
+  final bool isPopular;
+}

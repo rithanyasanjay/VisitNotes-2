@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../services/visit_notes_service.dart';
+import '../../widgets/app_logo.dart';
 import '../../widgets/section_header.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -55,22 +56,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 child: Row(
                   children: [
-                    Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        color: AppColors.pureWhite.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(AppRadii.md),
-                        border: Border.all(
-                          color: AppColors.pureWhite.withValues(alpha: 0.25),
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.description_rounded,
-                        color: AppColors.pureWhite,
-                        size: 28,
-                      ),
-                    ),
+                    const AppLogo(size: 56, onDark: true),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Column(

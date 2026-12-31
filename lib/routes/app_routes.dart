@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/government_service.dart';
 import '../models/visit_note.dart';
 import '../screens/app_shell.dart';
 import '../screens/notes/create_note_screen.dart';
@@ -37,9 +38,15 @@ abstract final class AppRoutes {
           ),
         );
       case createNote:
+        final prefillService = settings.arguments is GovernmentService
+            ? settings.arguments as GovernmentService
+            : null;
         return MaterialPageRoute<VisitNote?>(
           settings: settings,
-          builder: (_) => CreateNoteScreen(notesService: notesService),
+          builder: (_) => CreateNoteScreen(
+            notesService: notesService,
+            prefillService: prefillService,
+          ),
         );
       default:
         return MaterialPageRoute<void>(
