@@ -105,4 +105,39 @@ void main() {
     expect(find.text('Official Website'), findsOneWidget);
     expect(find.text('Start Visit Note'), findsOneWidget);
   });
+
+  testWidgets('Step-by-step application guide supports navigation and tracking',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const VisitNotesApp());
+
+    await tester.tap(find.text('Aadhaar'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Aadhaar Address & Demographic Update'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Open Step-by-Step Guide'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Open Step-by-Step Guide'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Application Guide'), findsOneWidget);
+    expect(find.text('STEP 1 OF 5'), findsOneWidget);
+    expect(find.text('0 of 5 completed'), findsOneWidget);
+
+    await tester.tap(find.text('Mark Step Completed'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 5 completed'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('STEP 2 OF 5'), findsOneWidget);
+
+    await tester.tap(find.text('Previous'));
+    await tester.pumpAndSettle();
+    expect(find.text('STEP 1 OF 5'), findsOneWidget);
+  });
 }

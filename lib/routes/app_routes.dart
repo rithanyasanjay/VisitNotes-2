@@ -5,9 +5,11 @@ import '../models/visit_note.dart';
 import '../screens/app_shell.dart';
 import '../screens/notes/create_note_screen.dart';
 import '../screens/notes/note_detail_screen.dart';
+import '../screens/services/application_guide_screen.dart';
 import '../screens/services/category_services_screen.dart';
 import '../screens/services/search_services_screen.dart';
 import '../screens/services/service_detail_screen.dart';
+import '../services/guide_progress_service.dart';
 import '../services/visit_notes_service.dart';
 
 class SearchServicesArgs {
@@ -27,10 +29,12 @@ abstract final class AppRoutes {
   static const String categoryServices = '/category-services';
   static const String searchServices = '/search-services';
   static const String serviceDetail = '/service-detail';
+  static const String applicationGuide = '/application-guide';
 
   static Route<dynamic> onGenerateRoute(
     RouteSettings settings, {
     required VisitNotesService notesService,
+    required GuideProgressService guideProgress,
     required bool isDarkMode,
     required ValueChanged<bool> onThemeChanged,
   }) {
@@ -85,7 +89,19 @@ abstract final class AppRoutes {
         final service = settings.arguments as GovernmentService;
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => ServiceDetailScreen(service: service),
+          builder: (_) => ServiceDetailScreen(
+            service: service,
+            guideProgress: guideProgress,
+          ),
+        );
+      case applicationGuide:
+        final service = settings.arguments as GovernmentService;
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => ApplicationGuideScreen(
+            service: service,
+            guideProgress: guideProgress,
+          ),
         );
       default:
         return MaterialPageRoute<void>(

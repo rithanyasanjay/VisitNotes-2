@@ -4,15 +4,18 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/government_service.dart';
 import '../../routes/app_routes.dart';
+import '../../services/guide_progress_service.dart';
 import '../../widgets/status_badge.dart';
 
 class ServiceDetailScreen extends StatefulWidget {
   const ServiceDetailScreen({
     super.key,
     required this.service,
+    required this.guideProgress,
   });
 
   final GovernmentService service;
+  final GuideProgressService guideProgress;
 
   @override
   State<ServiceDetailScreen> createState() => _ServiceDetailScreenState();
@@ -44,6 +47,13 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
   void _startVisitNote() {
     Navigator.of(context).pushNamed(
       AppRoutes.createNote,
+      arguments: widget.service,
+    );
+  }
+
+  void _openApplicationGuide() {
+    Navigator.of(context).pushNamed(
+      AppRoutes.applicationGuide,
       arguments: widget.service,
     );
   }
@@ -403,77 +413,140 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           ),
           const SizedBox(height: AppSpacing.md),
 
-          // 4. Application Process (Numbered Timeline)
-          _DetailSectionCard(
-            icon: Icons.format_list_numbered_rounded,
-            title: 'Application Process',
-            child: Column(
-              children: [
-                for (int i = 0; i < service.applicationSteps.length; i++) ...[
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Column(
+          // 4. Application Process (Numbered Timeline + Interactive Guide CTA)
+          ListenableBuilder(
+            listenable: widget.guideProgress,
+            builder: (context, _) {
+              final completedCount =
+                  widget.guideProgress.completedCountFor(service.id);
+              final totalSteps = service.applicationSteps.length;
+              return _DetailSectionCard(
+                icon: Icons.format_list_numbered_rounded,
+                title: 'Application Process',
+                trailing: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: completedCount == totalSteps && totalSteps > 0
+                        ? AppColors.tealPrimary
+                        : (isDark
+                            ? AppColors.darkSurfaceHigh
+                            : AppColors.tealSoft),
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
+                  ),
+                  child: Text(
+                    '$completedCount / $totalSteps done',
+                    style: TextStyle(
+                      color: completedCount == totalSteps && totalSteps > 0
+                          ? AppColors.pureWhite
+                          : (isDark
+                              ? AppColors.tealBright
+                              : AppColors.tealDark),
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    for (int i = 0; i < totalSteps; i++) ...[
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Container(
-                              width: 28,
-                              height: 28,
-                              decoration: BoxDecoration(
-                                color: isDark
-                                    ? AppColors.tealBright
-                                    : AppColors.navyPrimary,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Center(
+                            Column(
+                              children: [
+                                Container(
+                                  width: 28,
+                                  height: 28,
+                                  decoration: BoxDecoration(
+                                    color: widget.guideProgress
+                                            .isStepCompleted(service.id, i)
+                                        ? AppColors.tealPrimary
+                                        : (isDark
+                                            ? AppColors.tealBright
+                                            : AppColors.navyPrimary),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Center(
+                                    child: widget.guideProgress
+                                            .isStepCompleted(service.id, i)
+                                        ? const Icon(
+                                            Icons.check_rounded,
+                                            size: 16,
+                                            color: AppColors.pureWhite,
+                                          )
+                                        : Text(
+                                            '${i + 1}',
+                                            style: TextStyle(
+                                              color: isDark
+                                                  ? AppColors.navyDeep
+                                                  : AppColors.pureWhite,
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                  ),
+                                ),
+                                if (i != totalSteps - 1)
+                                  Expanded(
+                                    child: Container(
+                                      width: 2,
+                                      margin: const EdgeInsets.symmetric(
+                                        vertical: 4,
+                                      ),
+                                      color: widget.guideProgress
+                                              .isStepCompleted(service.id, i)
+                                          ? AppColors.tealPrimary
+                                          : (isDark
+                                              ? AppColors.darkBorder
+                                              : AppColors.borderLight),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                  top: 3,
+                                  bottom: i == totalSteps - 1 ? 0 : 14,
+                                ),
                                 child: Text(
-                                  '${i + 1}',
-                                  style: TextStyle(
-                                    color: isDark
-                                        ? AppColors.navyDeep
-                                        : AppColors.pureWhite,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w800,
+                                  service.applicationSteps[i],
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    height: 1.45,
+                                    decoration: widget.guideProgress
+                                            .isStepCompleted(service.id, i)
+                                        ? TextDecoration.lineThrough
+                                        : TextDecoration.none,
                                   ),
                                 ),
                               ),
                             ),
-                            if (i != service.applicationSteps.length - 1)
-                              Expanded(
-                                child: Container(
-                                  width: 2,
-                                  margin:
-                                      const EdgeInsets.symmetric(vertical: 4),
-                                  color: isDark
-                                      ? AppColors.darkBorder
-                                      : AppColors.borderLight,
-                                ),
-                              ),
                           ],
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                              top: 3,
-                              bottom: i == service.applicationSteps.length - 1
-                                  ? 0
-                                  : 14,
-                            ),
-                            child: Text(
-                              service.applicationSteps[i],
-                              style: textTheme.bodyMedium?.copyWith(
-                                height: 1.45,
-                              ),
-                            ),
-                          ),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.md),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: _openApplicationGuide,
+                        icon: const Icon(Icons.alt_route_rounded, size: 19),
+                        label: Text(
+                          completedCount > 0 && completedCount < totalSteps
+                              ? 'Continue Step-by-Step Guide'
+                              : 'Open Step-by-Step Guide',
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                ],
-              ],
-            ),
+                  ],
+                ),
+              );
+            },
           ),
           const SizedBox(height: AppSpacing.md),
 
