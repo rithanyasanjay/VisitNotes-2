@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_colors.dart';
 import '../routes/app_routes.dart';
+import '../services/appointments_service.dart';
 import '../services/auth_service.dart';
 import '../services/document_checklist_service.dart';
 import '../services/favorites_service.dart';
@@ -17,6 +18,7 @@ class AppShell extends StatefulWidget {
     required this.notesService,
     required this.checklistService,
     required this.favoritesService,
+    required this.appointmentsService,
     required this.authService,
     required this.isDarkMode,
     required this.onThemeChanged,
@@ -25,6 +27,7 @@ class AppShell extends StatefulWidget {
   final VisitNotesService notesService;
   final DocumentChecklistService checklistService;
   final FavoritesService favoritesService;
+  final AppointmentsService appointmentsService;
   final AuthService authService;
   final bool isDarkMode;
   final ValueChanged<bool> onThemeChanged;
@@ -38,6 +41,10 @@ class _AppShellState extends State<AppShell> {
 
   void _openCreateNote() {
     Navigator.of(context).pushNamed(AppRoutes.createNote);
+  }
+
+  void _openNewAppointment() {
+    Navigator.of(context).pushNamed(AppRoutes.appointmentForm);
   }
 
   void _selectTab(int index) {
@@ -61,8 +68,8 @@ class _AppShellState extends State<AppShell> {
         onNewNote: _openCreateNote,
       ),
       ScheduleScreen(
-        notesService: widget.notesService,
-        onNewNote: _openCreateNote,
+        appointmentsService: widget.appointmentsService,
+        onNewAppointment: _openNewAppointment,
       ),
       SettingsScreen(
         notesService: widget.notesService,
@@ -87,10 +94,17 @@ class _AppShellState extends State<AppShell> {
                 boxShadow: AppShadows.tealGlow(),
               ),
               child: FloatingActionButton.extended(
-                onPressed: _openCreateNote,
+                onPressed: _selectedIndex == 2
+                    ? _openNewAppointment
+                    : _openCreateNote,
                 elevation: 0,
-                icon: const Icon(Icons.add_rounded, size: 22),
-                label: const Text('New Note'),
+                icon: Icon(
+                  _selectedIndex == 2
+                      ? Icons.event_available_rounded
+                      : Icons.add_rounded,
+                  size: 22,
+                ),
+                label: Text(_selectedIndex == 2 ? 'New Visit' : 'New Note'),
               ),
             ),
       bottomNavigationBar: DecoratedBox(

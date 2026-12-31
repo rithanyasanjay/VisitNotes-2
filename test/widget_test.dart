@@ -49,7 +49,7 @@ void main() {
 
     await tester.tap(find.text('Schedule'));
     await tester.pumpAndSettle();
-    expect(find.text('Upcoming Schedule'), findsOneWidget);
+    expect(find.text('Visit Schedule'), findsOneWidget);
 
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
@@ -415,5 +415,87 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(find.text('PAN Correction Follow-up'), findsNothing);
+  });
+
+  testWidgets(
+      'Schedule supports create, edit, complete, reminders, and delete',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const VisitNotesApp());
+
+    await tester.tap(find.text('Schedule'));
+    await tester.pumpAndSettle();
+    expect(find.text('Visit Schedule'), findsOneWidget);
+    expect(find.text('Upcoming (3)'), findsOneWidget);
+    expect(find.text('Completed (1)'), findsOneWidget);
+
+    // Open Scheduled Reminders sheet
+    await tester.tap(find.byTooltip('Scheduled reminders'));
+    await tester.pumpAndSettle();
+    expect(find.text('Scheduled Reminders'), findsOneWidget);
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+
+    // Create a new appointment
+    await tester.tap(find.text('New Visit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Schedule Visit'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Appointment Title'),
+      'Ration Card Slot',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Government Office'),
+      'Taluk Supply Office',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Address / Counter'),
+      'Counter 1',
+    );
+    await tester.scrollUntilVisible(
+      find.widgetWithText(TextFormField, 'Purpose of Visit'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Purpose of Visit'),
+      'Apply for new smart ration card.',
+    );
+    await tester.scrollUntilVisible(
+      find.text('Save Appointment'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Save Appointment'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Upcoming (4)'), findsOneWidget);
+
+    // Switch to Completed tab
+    await tester.tap(find.text('Completed (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Birth Certificate Collection'), findsOneWidget);
+
+    // Back to Upcoming, edit and delete
+    await tester.tap(find.text('Upcoming (4)'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Edit appointment').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Appointment'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Update Appointment'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Update Appointment'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Delete appointment').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Upcoming (3)'), findsOneWidget);
   });
 }

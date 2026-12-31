@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/government_office.dart';
 import '../models/government_service.dart';
+import '../models/visit_appointment.dart';
 import '../models/visit_note.dart';
 import '../screens/app_shell.dart';
 import '../screens/auth/forgot_password_screen.dart';
@@ -12,12 +13,14 @@ import '../screens/notes/note_detail_screen.dart';
 import '../screens/offices/office_detail_screen.dart';
 import '../screens/offices/offices_directory_screen.dart';
 import '../screens/profile/profile_screen.dart';
+import '../screens/schedule/appointment_form_screen.dart';
 import '../screens/services/application_guide_screen.dart';
 import '../screens/services/category_services_screen.dart';
 import '../screens/services/document_checklist_screen.dart';
 import '../screens/services/saved_services_screen.dart';
 import '../screens/services/search_services_screen.dart';
 import '../screens/services/service_detail_screen.dart';
+import '../services/appointments_service.dart';
 import '../services/auth_service.dart';
 import '../services/document_checklist_service.dart';
 import '../services/favorites_service.dart';
@@ -51,6 +54,7 @@ abstract final class AppRoutes {
   static const String register = '/register';
   static const String forgotPassword = '/forgot-password';
   static const String profile = '/profile';
+  static const String appointmentForm = '/appointment-form';
 
   static Route<dynamic> onGenerateRoute(
     RouteSettings settings, {
@@ -58,6 +62,7 @@ abstract final class AppRoutes {
     required GuideProgressService guideProgress,
     required DocumentChecklistService checklistService,
     required FavoritesService favoritesService,
+    required AppointmentsService appointmentsService,
     required AuthService authService,
     required bool isDarkMode,
     required ValueChanged<bool> onThemeChanged,
@@ -70,6 +75,7 @@ abstract final class AppRoutes {
             notesService: notesService,
             checklistService: checklistService,
             favoritesService: favoritesService,
+            appointmentsService: appointmentsService,
             authService: authService,
             isDarkMode: isDarkMode,
             onThemeChanged: onThemeChanged,
@@ -212,6 +218,17 @@ abstract final class AppRoutes {
             checklistService: checklistService,
           ),
         );
+      case appointmentForm:
+        final existing = settings.arguments is VisitAppointment
+            ? settings.arguments as VisitAppointment
+            : null;
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => AppointmentFormScreen(
+            appointmentsService: appointmentsService,
+            existingAppointment: existing,
+          ),
+        );
       default:
         return MaterialPageRoute<void>(
           settings: settings,
@@ -219,6 +236,7 @@ abstract final class AppRoutes {
             notesService: notesService,
             checklistService: checklistService,
             favoritesService: favoritesService,
+            appointmentsService: appointmentsService,
             authService: authService,
             isDarkMode: isDarkMode,
             onThemeChanged: onThemeChanged,
