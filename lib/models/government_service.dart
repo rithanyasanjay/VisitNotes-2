@@ -5,17 +5,17 @@ class ServiceCategory {
     required this.id,
     required this.name,
     required this.subtitle,
+    required this.description,
     required this.icon,
     required this.accentColor,
-    required this.serviceCount,
   });
 
   final String id;
   final String name;
   final String subtitle;
+  final String description;
   final IconData icon;
   final Color accentColor;
-  final int serviceCount;
 }
 
 class GovernmentService {

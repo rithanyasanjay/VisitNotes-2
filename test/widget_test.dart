@@ -9,6 +9,8 @@ void main() {
 
     expect(find.text('Visit Notes 2.0'), findsOneWidget);
     expect(find.text('Service Categories'), findsOneWidget);
+    expect(find.text('Aadhaar'), findsOneWidget);
+    expect(find.text('PAN'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Notes'), findsOneWidget);
     expect(find.text('Schedule'), findsOneWidget);
@@ -20,6 +22,17 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Popular Government Services'), findsOneWidget);
+  });
+
+  testWidgets('Tapping a category navigates to its services screen',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const VisitNotesApp());
+
+    await tester.tap(find.text('Aadhaar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Aadhaar Address & Demographic Update'), findsOneWidget);
+    expect(find.text('Mobile Number & Email Linking'), findsOneWidget);
   });
 
   testWidgets('Navigating between tabs displays expected screens',

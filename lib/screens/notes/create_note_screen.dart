@@ -28,6 +28,14 @@ class _CreateNoteScreenState extends State<CreateNoteScreen> {
   final _actionItemsController = TextEditingController();
 
   static const _categories = [
+    'Aadhaar',
+    'PAN',
+    'Certificates',
+    'Ration Card',
+    'Passport',
+    'Education',
+    'Employment',
+    'Welfare Schemes',
     'Client Visit',
     'Inspection',
     'Maintenance',

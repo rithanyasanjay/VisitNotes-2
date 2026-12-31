@@ -5,12 +5,14 @@ import '../models/visit_note.dart';
 import '../screens/app_shell.dart';
 import '../screens/notes/create_note_screen.dart';
 import '../screens/notes/note_detail_screen.dart';
+import '../screens/services/category_services_screen.dart';
 import '../services/visit_notes_service.dart';
 
 abstract final class AppRoutes {
   static const String home = '/';
   static const String noteDetail = '/note-detail';
   static const String createNote = '/create-note';
+  static const String categoryServices = '/category-services';
 
   static Route<dynamic> onGenerateRoute(
     RouteSettings settings, {
@@ -47,6 +49,12 @@ abstract final class AppRoutes {
             notesService: notesService,
             prefillService: prefillService,
           ),
+        );
+      case categoryServices:
+        final category = settings.arguments as ServiceCategory;
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => CategoryServicesScreen(category: category),
         );
       default:
         return MaterialPageRoute<void>(

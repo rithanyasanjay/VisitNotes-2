@@ -66,6 +66,22 @@ class CategoryPill extends StatelessWidget {
 
   static IconData iconForCategory(String category) {
     switch (category.toLowerCase()) {
+      case 'aadhaar':
+        return Icons.fingerprint_rounded;
+      case 'pan':
+        return Icons.credit_card_rounded;
+      case 'certificates':
+        return Icons.workspace_premium_rounded;
+      case 'ration card':
+        return Icons.local_grocery_store_rounded;
+      case 'passport':
+        return Icons.flight_takeoff_rounded;
+      case 'education':
+        return Icons.school_rounded;
+      case 'employment':
+        return Icons.work_rounded;
+      case 'welfare schemes':
+        return Icons.volunteer_activism_rounded;
       case 'inspection':
         return Icons.fact_check_rounded;
       case 'client visit':

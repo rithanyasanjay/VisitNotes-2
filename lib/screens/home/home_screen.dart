@@ -10,6 +10,7 @@ import '../../widgets/app_logo.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/service_detail_sheet.dart';
+import '../../widgets/service_list_card.dart';
 import '../../widgets/visit_note_card.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -32,7 +33,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
-  String? _selectedCategoryId;
 
   @override
   void dispose() {
@@ -51,11 +51,11 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _toggleCategory(String categoryId) {
-    setState(() {
-      _selectedCategoryId =
-          _selectedCategoryId == categoryId ? null : categoryId;
-    });
+  void _openCategory(ServiceCategory category) {
+    Navigator.of(context).pushNamed(
+      AppRoutes.categoryServices,
+      arguments: category,
+    );
   }
 
   @override
@@ -64,19 +64,11 @@ class _HomeScreenState extends State<HomeScreen> {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    final hasFilter =
-        _searchController.text.trim().isNotEmpty || _selectedCategoryId != null;
+    final hasSearch = _searchController.text.trim().isNotEmpty;
     final displayedServices = GovernmentServicesData.filter(
       query: _searchController.text,
-      categoryId: _selectedCategoryId,
-      popularOnly: !hasFilter,
+      popularOnly: !hasSearch,
     );
-
-    final selectedCategoryName = _selectedCategoryId == null
-        ? null
-        : GovernmentServicesData.categories
-            .firstWhere((c) => c.id == _selectedCategoryId)
-            .name;
 
     return Scaffold(
       appBar: AppBar(
@@ -332,14 +324,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              // Service Categories Grid
-              SectionHeader(
+              // Service Categories Grid (8 categories -> navigates to CategoryServicesScreen)
+              const SectionHeader(
                 title: 'Service Categories',
-                subtitle: 'Tap a category to filter services',
-                actionLabel: _selectedCategoryId == null ? null : 'Clear',
-                onAction: _selectedCategoryId == null
-                    ? null
-                    : () => setState(() => _selectedCategoryId = null),
+                subtitle: 'Tap any category to explore services & checklists',
               ),
               const SizedBox(height: AppSpacing.sm + 4),
               GridView.builder(
@@ -350,35 +338,30 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisCount: 2,
                   mainAxisSpacing: 12,
                   crossAxisSpacing: 12,
-                  childAspectRatio: 1.55,
+                  childAspectRatio: 1.5,
                 ),
                 itemBuilder: (context, index) {
                   final category = GovernmentServicesData.categories[index];
-                  final isSelected = _selectedCategoryId == category.id;
                   return _ServiceCategoryCard(
                     category: category,
-                    isSelected: isSelected,
-                    onTap: () => _toggleCategory(category.id),
+                    serviceCount:
+                        GovernmentServicesData.countForCategory(category.id),
+                    onTap: () => _openCategory(category),
                   );
                 },
               ),
               const SizedBox(height: AppSpacing.lg),
               // Popular Government Services
               SectionHeader(
-                title: selectedCategoryName != null
-                    ? selectedCategoryName
-                    : _searchController.text.trim().isNotEmpty
-                        ? 'Search Results'
-                        : 'Popular Government Services',
-                subtitle: hasFilter
+                title: hasSearch
+                    ? 'Search Results'
+                    : 'Popular Government Services',
+                subtitle: hasSearch
                     ? '${displayedServices.length} ${displayedServices.length == 1 ? 'service' : 'services'} found'
                     : 'Tap any service to view required documents',
-                actionLabel: hasFilter ? 'Show popular' : null,
-                onAction: hasFilter
-                    ? () => setState(() {
-                          _searchController.clear();
-                          _selectedCategoryId = null;
-                        })
+                actionLabel: hasSearch ? 'Clear search' : null,
+                onAction: hasSearch
+                    ? () => setState(() => _searchController.clear())
                     : null,
               ),
               const SizedBox(height: AppSpacing.sm + 4),
@@ -396,17 +379,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     icon: Icons.manage_search_rounded,
                     title: 'No matching services',
                     message:
-                        'Try another keyword or clear your category filter.',
-                    actionLabel: 'Reset Filters',
-                    onAction: () => setState(() {
-                      _searchController.clear();
-                      _selectedCategoryId = null;
-                    }),
+                        'Try another keyword or browse a category above.',
+                    actionLabel: 'Clear Search',
+                    onAction: () => setState(() => _searchController.clear()),
                   ),
                 )
               else
                 for (final service in displayedServices) ...[
-                  _PopularServiceCard(
+                  ServiceListCard(
                     service: service,
                     onTap: () => _openServiceDetails(service),
                   ),
@@ -523,12 +503,12 @@ class _HeroStatChip extends StatelessWidget {
 class _ServiceCategoryCard extends StatelessWidget {
   const _ServiceCategoryCard({
     required this.category,
-    required this.isSelected,
+    required this.serviceCount,
     required this.onTap,
   });
 
   final ServiceCategory category;
-  final bool isSelected;
+  final int serviceCount;
   final VoidCallback onTap;
 
   @override
@@ -537,132 +517,6 @@ class _ServiceCategoryCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final accent = isDark ? AppColors.tealBright : category.accentColor;
-
-    final bgColor = isSelected
-        ? (isDark ? AppColors.tealBright : AppColors.navyPrimary)
-        : colorScheme.surface;
-    final titleColor = isSelected
-        ? (isDark ? AppColors.navyDeep : AppColors.pureWhite)
-        : colorScheme.onSurface;
-    final subtitleColor = isSelected
-        ? (isDark
-            ? AppColors.navyDeep.withValues(alpha: 0.78)
-            : AppColors.pureWhite.withValues(alpha: 0.78))
-        : colorScheme.onSurfaceVariant;
-    final iconBg = isSelected
-        ? (isDark
-            ? AppColors.navyDeep.withValues(alpha: 0.14)
-            : AppColors.pureWhite.withValues(alpha: 0.16))
-        : accent.withValues(alpha: isDark ? 0.16 : 0.10);
-    final iconColor = isSelected
-        ? (isDark ? AppColors.navyDeep : AppColors.tealContainer)
-        : accent;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-        border: Border.all(
-          color: isSelected
-              ? bgColor
-              : (isDark ? AppColors.darkBorder : AppColors.borderLight),
-          width: isSelected ? 1.5 : 1,
-        ),
-        boxShadow: isSelected
-            ? AppShadows.heroGlow()
-            : AppShadows.softCard(isDark: isDark),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: iconBg,
-                          borderRadius: BorderRadius.circular(AppRadii.sm),
-                        ),
-                        child: Icon(category.icon, size: 20, color: iconColor),
-                      ),
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: iconBg,
-                          borderRadius: BorderRadius.circular(AppRadii.pill),
-                        ),
-                        child: Text(
-                          '${category.serviceCount}',
-                          style: TextStyle(
-                            color: iconColor,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        category.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.titleSmall?.copyWith(
-                          color: titleColor,
-                        ),
-                      ),
-                      Text(
-                        category.subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: subtitleColor,
-                          fontSize: 11.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PopularServiceCard extends StatelessWidget {
-  const _PopularServiceCard({
-    required this.service,
-    required this.onTap,
-  });
-
-  final GovernmentService service;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-    final accent = isDark ? AppColors.tealBright : service.accentColor;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -680,121 +534,78 @@ class _PopularServiceCard extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: AppSpacing.cardPadding,
-              child: Row(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: accent.withValues(alpha: isDark ? 0.16 : 0.10),
-                      borderRadius: BorderRadius.circular(AppRadii.md),
-                    ),
-                    child: Icon(service.icon, size: 25, color: accent),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          service.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.titleSmall?.copyWith(
-                            fontSize: 15,
-                          ),
+                  Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: isDark ? 0.16 : 0.10),
+                          borderRadius: BorderRadius.circular(AppRadii.sm),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          service.department,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.bodySmall?.copyWith(
+                        child: Icon(category.icon, size: 21, color: accent),
+                      ),
+                      const Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? AppColors.darkSurfaceHigh
+                              : AppColors.tealSoft,
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                        ),
+                        child: Text(
+                          '$serviceCount',
+                          style: TextStyle(
                             color: isDark
                                 ? AppColors.tealBright
                                 : AppColors.tealDark,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          children: [
-                            _ServiceMetaTag(
-                              icon: Icons.schedule_rounded,
-                              label: service.estimatedTime,
-                            ),
-                            _ServiceMetaTag(
-                              icon: Icons.description_outlined,
-                              label: '${service.requiredDocuments.length} docs',
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        size: 12,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 6),
-                  Container(
-                    width: 30,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? AppColors.darkSurfaceHigh
-                          : AppColors.offWhiteCanvas,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      size: 13,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        category.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.titleSmall,
+                      ),
+                      Text(
+                        category.subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _ServiceMetaTag extends StatelessWidget {
-  const _ServiceMetaTag({
-    required this.icon,
-    required this.label,
-  });
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceHigh : AppColors.offWhiteCanvas,
-        borderRadius: BorderRadius.circular(AppRadii.xs),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: colorScheme.onSurfaceVariant),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              color: colorScheme.onSurfaceVariant,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
       ),
     );
   }
