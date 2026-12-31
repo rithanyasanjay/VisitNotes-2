@@ -6,13 +6,25 @@ import '../screens/app_shell.dart';
 import '../screens/notes/create_note_screen.dart';
 import '../screens/notes/note_detail_screen.dart';
 import '../screens/services/category_services_screen.dart';
+import '../screens/services/search_services_screen.dart';
 import '../services/visit_notes_service.dart';
+
+class SearchServicesArgs {
+  const SearchServicesArgs({
+    this.initialQuery = '',
+    this.initialCategoryId,
+  });
+
+  final String initialQuery;
+  final String? initialCategoryId;
+}
 
 abstract final class AppRoutes {
   static const String home = '/';
   static const String noteDetail = '/note-detail';
   static const String createNote = '/create-note';
   static const String categoryServices = '/category-services';
+  static const String searchServices = '/search-services';
 
   static Route<dynamic> onGenerateRoute(
     RouteSettings settings, {
@@ -55,6 +67,17 @@ abstract final class AppRoutes {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => CategoryServicesScreen(category: category),
+        );
+      case searchServices:
+        final args = settings.arguments is SearchServicesArgs
+            ? settings.arguments as SearchServicesArgs
+            : const SearchServicesArgs();
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => SearchServicesScreen(
+            initialQuery: args.initialQuery,
+            initialCategoryId: args.initialCategoryId,
+          ),
         );
       default:
         return MaterialPageRoute<void>(

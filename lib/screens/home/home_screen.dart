@@ -58,6 +58,13 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _openSearch([String query = '']) {
+    Navigator.of(context).pushNamed(
+      AppRoutes.searchServices,
+      arguments: SearchServicesArgs(initialQuery: query),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -101,6 +108,23 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Search services',
+            onPressed: () => _openSearch(),
+            icon: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: isDark ? AppColors.darkSurfaceHigh : AppColors.navySoft,
+                borderRadius: BorderRadius.circular(AppRadii.sm),
+              ),
+              child: Icon(
+                Icons.search_rounded,
+                size: 20,
+                color: isDark ? AppColors.tealBright : AppColors.navyPrimary,
+              ),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.sm),
             child: IconButton(
@@ -270,7 +294,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.md + 2),
-              // Prominent Search Bar
+              // Prominent Search Bar (submits or opens full Search with suggestions & filters)
               DecoratedBox(
                 decoration: BoxDecoration(
                   color: colorScheme.surface,
@@ -279,15 +303,19 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 child: TextField(
                   controller: _searchController,
+                  textInputAction: TextInputAction.search,
                   onChanged: (_) => setState(() {}),
+                  onSubmitted: (value) => _openSearch(value),
                   decoration: InputDecoration(
                     filled: true,
                     fillColor: colorScheme.surface,
                     hintText: 'Search government services or offices...',
                     prefixIcon: const Icon(Icons.search_rounded),
-                    suffixIcon: _searchController.text.isEmpty
-                        ? null
-                        : IconButton(
+                    suffixIcon: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (_searchController.text.isNotEmpty)
+                          IconButton(
                             tooltip: 'Clear search',
                             icon: const Icon(Icons.close_rounded),
                             onPressed: () {
@@ -295,6 +323,18 @@ class _HomeScreenState extends State<HomeScreen> {
                               setState(() {});
                             },
                           ),
+                        IconButton(
+                          tooltip: 'Search suggestions & filters',
+                          icon: Icon(
+                            Icons.tune_rounded,
+                            color: isDark
+                                ? AppColors.tealBright
+                                : AppColors.tealPrimary,
+                          ),
+                          onPressed: () => _openSearch(_searchController.text),
+                        ),
+                      ],
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(AppRadii.lg),
                       borderSide: BorderSide(

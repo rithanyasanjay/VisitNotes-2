@@ -3,7 +3,37 @@ import 'package:material_ui/material_ui.dart';
 import '../core/theme/app_colors.dart';
 import '../models/government_service.dart';
 
+enum ServiceDurationFilter {
+  any('Any time'),
+  quick('Under 30 min'),
+  standard('30–45 min'),
+  extended('45+ min');
+
+  const ServiceDurationFilter(this.label);
+  final String label;
+}
+
+enum ServiceSortOption {
+  relevance('Relevance'),
+  nameAsc('Name (A–Z)'),
+  fastest('Fastest first'),
+  fewestDocs('Fewest docs');
+
+  const ServiceSortOption(this.label);
+  final String label;
+}
+
 abstract final class GovernmentServicesData {
+  static const List<String> popularSearches = [
+    'Aadhaar address',
+    'New PAN',
+    'Birth certificate',
+    'Ration card',
+    'Passport renewal',
+    'Scholarship',
+    'Employment',
+    'Pension',
+  ];
   static const List<ServiceCategory> categories = [
     ServiceCategory(
       id: 'aadhaar',
@@ -562,22 +592,123 @@ abstract final class GovernmentServicesData {
   static List<GovernmentService> byCategory(String categoryId) =>
       services.where((service) => service.categoryId == categoryId).toList();
 
+  static int _minMinutes(String estimatedTime) {
+    final match = RegExp(r'\d+').firstMatch(estimatedTime);
+    return match == null ? 30 : int.parse(match.group(0)!);
+  }
+
+  static int _maxMinutes(String estimatedTime) {
+    final matches = RegExp(r'\d+').allMatches(estimatedTime).toList();
+    if (matches.isEmpty) return 30;
+    return int.parse(matches.last.group(0)!);
+  }
+
+  static bool matchesDuration(
+    GovernmentService service,
+    ServiceDurationFilter duration,
+  ) {
+    final minMins = _minMinutes(service.estimatedTime);
+    final maxMins = _maxMinutes(service.estimatedTime);
+    switch (duration) {
+      case ServiceDurationFilter.any:
+        return true;
+      case ServiceDurationFilter.quick:
+        return maxMins <= 30;
+      case ServiceDurationFilter.standard:
+        return minMins <= 45 && maxMins >= 30;
+      case ServiceDurationFilter.extended:
+        return maxMins > 45;
+    }
+  }
+
+  static List<String> suggestionsFor(String query) {
+    final normalized = query.trim().toLowerCase();
+    if (normalized.isEmpty) return popularSearches;
+
+    final matches = <String>{};
+    for (final category in categories) {
+      if (category.name.toLowerCase().contains(normalized)) {
+        matches.add(category.name);
+      }
+    }
+    for (final service in services) {
+      if (service.title.toLowerCase().contains(normalized)) {
+        matches.add(service.title);
+      } else if (service.department.toLowerCase().contains(normalized)) {
+        matches.add(service.department);
+      }
+    }
+    return matches.take(6).toList();
+  }
+
   static List<GovernmentService> filter({
     String query = '',
     String? categoryId,
     bool popularOnly = false,
+    ServiceDurationFilter duration = ServiceDurationFilter.any,
+    ServiceSortOption sortBy = ServiceSortOption.relevance,
   }) {
     final normalized = query.trim().toLowerCase();
-    return services.where((service) {
+    final tokens = normalized
+        .split(RegExp(r'\s+'))
+        .where((token) => token.isNotEmpty)
+        .toList();
+
+    final results = services.where((service) {
       final matchesCategory =
           categoryId == null || service.categoryId == categoryId;
       final matchesPopular = !popularOnly || service.isPopular;
-      final matchesQuery = normalized.isEmpty ||
-          service.title.toLowerCase().contains(normalized) ||
-          service.department.toLowerCase().contains(normalized) ||
-          service.categoryLabel.toLowerCase().contains(normalized) ||
-          service.description.toLowerCase().contains(normalized);
-      return matchesCategory && matchesPopular && matchesQuery;
+      final matchesTime = matchesDuration(service, duration);
+
+      if (tokens.isEmpty) {
+        return matchesCategory && matchesPopular && matchesTime;
+      }
+
+      final haystack = [
+        service.title,
+        service.department,
+        service.categoryLabel,
+        service.officeLocation,
+        service.description,
+      ].join(' ').toLowerCase();
+
+      final matchesQuery = tokens.every(haystack.contains);
+      return matchesCategory && matchesPopular && matchesTime && matchesQuery;
     }).toList();
+
+    switch (sortBy) {
+      case ServiceSortOption.relevance:
+        if (normalized.isNotEmpty) {
+          results.sort((a, b) {
+            final aTitle = a.title.toLowerCase().contains(normalized) ? 0 : 1;
+            final bTitle = b.title.toLowerCase().contains(normalized) ? 0 : 1;
+            if (aTitle != bTitle) return aTitle.compareTo(bTitle);
+            final aCat =
+                a.categoryLabel.toLowerCase().contains(normalized) ? 0 : 1;
+            final bCat =
+                b.categoryLabel.toLowerCase().contains(normalized) ? 0 : 1;
+            if (aCat != bCat) return aCat.compareTo(bCat);
+            return (b.isPopular ? 1 : 0).compareTo(a.isPopular ? 1 : 0);
+          });
+        }
+        break;
+      case ServiceSortOption.nameAsc:
+        results.sort((a, b) => a.title.compareTo(b.title));
+        break;
+      case ServiceSortOption.fastest:
+        results.sort(
+          (a, b) => _maxMinutes(a.estimatedTime)
+              .compareTo(_maxMinutes(b.estimatedTime)),
+        );
+        break;
+      case ServiceSortOption.fewestDocs:
+        results.sort(
+          (a, b) =>
+              a.requiredDocuments.length.compareTo(b.requiredDocuments.length),
+        );
+        break;
+    }
+
+    return results;
   }
 }

@@ -62,4 +62,24 @@ void main() {
     expect(find.text('New Visit Note'), findsOneWidget);
     expect(find.text('Save Visit Note'), findsOneWidget);
   });
+
+  testWidgets('Search screen shows suggestions, filters, and no-results message',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const VisitNotesApp());
+
+    await tester.tap(find.byTooltip('Search services'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Search Services'), findsOneWidget);
+    expect(find.text('Search Suggestions'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'PAN');
+    await tester.pumpAndSettle();
+    expect(find.text('New PAN Card Application'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'zzzznonexistent');
+    await tester.pumpAndSettle();
+    expect(find.text('No matching services'), findsOneWidget);
+    expect(find.text('Clear Filters'), findsOneWidget);
+  });
 }
