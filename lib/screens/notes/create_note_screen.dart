@@ -662,7 +662,7 @@ class _FormSectionCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Expanded(child: Text(title, style: textTheme.titleMedium)),
-                if (trailing != null) trailing!,
+                ?trailing,
               ],
             ),
             const SizedBox(height: AppSpacing.md),

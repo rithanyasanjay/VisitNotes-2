@@ -130,7 +130,7 @@ class AboutScreen extends StatelessWidget {
           const SizedBox(height: 10),
           _HighlightTile(
             icon: Icons.accessibility_new_rounded,
-            color: AppColors.navyLight,
+            color: AppColors.navyMedium,
             title: l10n.aboutFeatureA11yTitle,
             subtitle: l10n.aboutFeatureA11ySub,
           ),
