@@ -498,4 +498,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Upcoming (3)'), findsOneWidget);
   });
+
+  testWidgets('Notification centre supports read, unread, history & clear all',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const VisitNotesApp());
+
+    await tester.tap(find.byTooltip('Notification centre'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Notification Centre'), findsOneWidget);
+    expect(find.text('3 unread alerts'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
+
+    // Filter Unread
+    await tester.tap(find.text('Unread (3)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aadhaar Update Visit Tomorrow'), findsOneWidget);
+
+    // Mark all read
+    await tester.tap(find.byTooltip('Mark all read'));
+    await tester.pumpAndSettle();
+    expect(find.text('You are all caught up'), findsOneWidget);
+
+    // Clear all with confirmation
+    await tester.tap(find.text('Clear all'));
+    await tester.pumpAndSettle();
+    expect(find.text('Clear all notifications?'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Clear All'));
+    await tester.pumpAndSettle();
+    expect(find.text('No notifications yet'), findsOneWidget);
+  });
 }

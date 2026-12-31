@@ -6,6 +6,7 @@ import '../../routes/app_routes.dart';
 import '../../services/auth_service.dart';
 import '../../services/document_checklist_service.dart';
 import '../../services/favorites_service.dart';
+import '../../services/notifications_service.dart';
 import '../../services/visit_notes_service.dart';
 import '../../widgets/app_logo.dart';
 import '../../widgets/profile_avatar.dart';
@@ -17,6 +18,7 @@ class SettingsScreen extends StatefulWidget {
     required this.notesService,
     required this.checklistService,
     required this.favoritesService,
+    required this.notificationsService,
     required this.authService,
     required this.isDarkMode,
     required this.onThemeChanged,
@@ -25,6 +27,7 @@ class SettingsScreen extends StatefulWidget {
   final VisitNotesService notesService;
   final DocumentChecklistService checklistService;
   final FavoritesService favoritesService;
+  final NotificationsService notificationsService;
   final AuthService authService;
   final bool isDarkMode;
   final ValueChanged<bool> onThemeChanged;
@@ -51,6 +54,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           widget.notesService,
           widget.checklistService,
           widget.favoritesService,
+          widget.notificationsService,
           widget.authService,
         ]),
         builder: (context, _) {
@@ -380,6 +384,50 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                         child: Text(
                           '${widget.notesService.totalCount}',
+                          style: textTheme.titleSmall?.copyWith(
+                            color: isDark
+                                ? AppColors.tealBright
+                                : AppColors.tealDark,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Divider(),
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: 4,
+                      ),
+                      onTap: () => Navigator.of(context)
+                          .pushNamed(AppRoutes.notifications),
+                      leading: _IconBadge(
+                        icon: Icons.notifications_active_rounded,
+                        color: isDark
+                            ? AppColors.tealBright
+                            : AppColors.navyPrimary,
+                        isDark: isDark,
+                      ),
+                      title: Text(
+                        'Notification Centre',
+                        style: textTheme.titleSmall,
+                      ),
+                      subtitle: Text(
+                        '${widget.notificationsService.unreadCount} unread reminders & updates',
+                        style: textTheme.bodySmall,
+                      ),
+                      trailing: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? AppColors.darkSurfaceHigh
+                              : AppColors.tealSoft,
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                        ),
+                        child: Text(
+                          '${widget.notificationsService.unreadCount}',
                           style: textTheme.titleSmall?.copyWith(
                             color: isDark
                                 ? AppColors.tealBright

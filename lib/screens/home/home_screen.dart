@@ -7,6 +7,7 @@ import '../../routes/app_routes.dart';
 import '../../services/document_checklist_service.dart';
 import '../../services/favorites_service.dart';
 import '../../services/government_services_data.dart';
+import '../../services/notifications_service.dart';
 import '../../services/visit_notes_service.dart';
 import '../../widgets/app_logo.dart';
 import '../../widgets/empty_state_view.dart';
@@ -20,6 +21,7 @@ class HomeScreen extends StatefulWidget {
     required this.notesService,
     required this.checklistService,
     required this.favoritesService,
+    required this.notificationsService,
     required this.onNewNote,
     required this.onViewAllNotes,
     required this.onViewSchedule,
@@ -28,6 +30,7 @@ class HomeScreen extends StatefulWidget {
   final VisitNotesService notesService;
   final DocumentChecklistService checklistService;
   final FavoritesService favoritesService;
+  final NotificationsService notificationsService;
   final VoidCallback onNewNote;
   final VoidCallback onViewAllNotes;
   final VoidCallback onViewSchedule;
@@ -72,6 +75,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _openSavedServices() {
     Navigator.of(context).pushNamed(AppRoutes.savedServices);
+  }
+
+  void _openNotifications() {
+    Navigator.of(context).pushNamed(
+      AppRoutes.notifications,
+      arguments: widget.onViewSchedule,
+    );
   }
 
   Future<void> _toggleFavorite(GovernmentService service) async {
@@ -207,23 +217,62 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.sm),
-            child: IconButton(
-              tooltip: 'Upcoming schedule',
-              onPressed: widget.onViewSchedule,
-              icon: Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color:
-                      isDark ? AppColors.darkSurfaceHigh : AppColors.tealSoft,
-                  borderRadius: BorderRadius.circular(AppRadii.sm),
-                ),
-                child: Icon(
-                  Icons.event_note_rounded,
-                  size: 20,
-                  color: isDark ? AppColors.tealBright : AppColors.tealDark,
-                ),
-              ),
+            child: ListenableBuilder(
+              listenable: widget.notificationsService,
+              builder: (context, _) {
+                final unread = widget.notificationsService.unreadCount;
+                return IconButton(
+                  tooltip: 'Notification centre',
+                  onPressed: _openNotifications,
+                  icon: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? AppColors.darkSurfaceHigh
+                              : AppColors.tealSoft,
+                          borderRadius: BorderRadius.circular(AppRadii.sm),
+                        ),
+                        child: Icon(
+                          unread > 0
+                              ? Icons.notifications_active_rounded
+                              : Icons.notifications_outlined,
+                          size: 20,
+                          color: isDark
+                              ? AppColors.tealBright
+                              : AppColors.tealDark,
+                        ),
+                      ),
+                      if (unread > 0)
+                        Positioned(
+                          right: -4,
+                          top: -4,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 5,
+                              vertical: 1,
+                            ),
+                            decoration: const BoxDecoration(
+                              color: AppColors.navyPrimary,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Text(
+                              '$unread',
+                              style: const TextStyle(
+                                color: AppColors.pureWhite,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
             ),
           ),
         ],

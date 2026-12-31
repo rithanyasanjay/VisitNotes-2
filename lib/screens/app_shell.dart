@@ -6,6 +6,7 @@ import '../services/appointments_service.dart';
 import '../services/auth_service.dart';
 import '../services/document_checklist_service.dart';
 import '../services/favorites_service.dart';
+import '../services/notifications_service.dart';
 import '../services/visit_notes_service.dart';
 import 'home/home_screen.dart';
 import 'notes/notes_list_screen.dart';
@@ -19,6 +20,7 @@ class AppShell extends StatefulWidget {
     required this.checklistService,
     required this.favoritesService,
     required this.appointmentsService,
+    required this.notificationsService,
     required this.authService,
     required this.isDarkMode,
     required this.onThemeChanged,
@@ -28,6 +30,7 @@ class AppShell extends StatefulWidget {
   final DocumentChecklistService checklistService;
   final FavoritesService favoritesService;
   final AppointmentsService appointmentsService;
+  final NotificationsService notificationsService;
   final AuthService authService;
   final bool isDarkMode;
   final ValueChanged<bool> onThemeChanged;
@@ -59,6 +62,7 @@ class _AppShellState extends State<AppShell> {
         notesService: widget.notesService,
         checklistService: widget.checklistService,
         favoritesService: widget.favoritesService,
+        notificationsService: widget.notificationsService,
         onNewNote: _openCreateNote,
         onViewAllNotes: () => _selectTab(1),
         onViewSchedule: () => _selectTab(2),
@@ -75,6 +79,7 @@ class _AppShellState extends State<AppShell> {
         notesService: widget.notesService,
         checklistService: widget.checklistService,
         favoritesService: widget.favoritesService,
+        notificationsService: widget.notificationsService,
         authService: widget.authService,
         isDarkMode: widget.isDarkMode,
         onThemeChanged: widget.onThemeChanged,

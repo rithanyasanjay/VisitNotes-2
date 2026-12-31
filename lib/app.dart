@@ -8,6 +8,7 @@ import 'services/auth_service.dart';
 import 'services/document_checklist_service.dart';
 import 'services/favorites_service.dart';
 import 'services/guide_progress_service.dart';
+import 'services/notifications_service.dart';
 import 'services/visit_notes_service.dart';
 
 class VisitNotesApp extends StatefulWidget {
@@ -23,6 +24,7 @@ class _VisitNotesAppState extends State<VisitNotesApp> {
   final DocumentChecklistService _checklistService = DocumentChecklistService();
   final FavoritesService _favoritesService = FavoritesService();
   final AppointmentsService _appointmentsService = AppointmentsService();
+  final NotificationsService _notificationsService = NotificationsService();
   final AuthService _authService = AuthService();
   bool _isDarkMode = false;
 
@@ -33,6 +35,7 @@ class _VisitNotesAppState extends State<VisitNotesApp> {
     _checklistService.load();
     _favoritesService.load();
     _appointmentsService.load();
+    _notificationsService.load();
   }
 
   @override
@@ -42,6 +45,7 @@ class _VisitNotesAppState extends State<VisitNotesApp> {
     _checklistService.dispose();
     _favoritesService.dispose();
     _appointmentsService.dispose();
+    _notificationsService.dispose();
     _authService.dispose();
     super.dispose();
   }
@@ -66,6 +70,7 @@ class _VisitNotesAppState extends State<VisitNotesApp> {
         checklistService: _checklistService,
         favoritesService: _favoritesService,
         appointmentsService: _appointmentsService,
+        notificationsService: _notificationsService,
         authService: _authService,
         isDarkMode: _isDarkMode,
         onThemeChanged: _handleThemeChanged,

@@ -10,6 +10,7 @@ import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
 import '../screens/notes/create_note_screen.dart';
 import '../screens/notes/note_detail_screen.dart';
+import '../screens/notifications/notification_centre_screen.dart';
 import '../screens/offices/office_detail_screen.dart';
 import '../screens/offices/offices_directory_screen.dart';
 import '../screens/profile/profile_screen.dart';
@@ -25,6 +26,7 @@ import '../services/auth_service.dart';
 import '../services/document_checklist_service.dart';
 import '../services/favorites_service.dart';
 import '../services/guide_progress_service.dart';
+import '../services/notifications_service.dart';
 import '../services/visit_notes_service.dart';
 
 class SearchServicesArgs {
@@ -55,6 +57,7 @@ abstract final class AppRoutes {
   static const String forgotPassword = '/forgot-password';
   static const String profile = '/profile';
   static const String appointmentForm = '/appointment-form';
+  static const String notifications = '/notifications';
 
   static Route<dynamic> onGenerateRoute(
     RouteSettings settings, {
@@ -63,6 +66,7 @@ abstract final class AppRoutes {
     required DocumentChecklistService checklistService,
     required FavoritesService favoritesService,
     required AppointmentsService appointmentsService,
+    required NotificationsService notificationsService,
     required AuthService authService,
     required bool isDarkMode,
     required ValueChanged<bool> onThemeChanged,
@@ -76,6 +80,7 @@ abstract final class AppRoutes {
             checklistService: checklistService,
             favoritesService: favoritesService,
             appointmentsService: appointmentsService,
+            notificationsService: notificationsService,
             authService: authService,
             isDarkMode: isDarkMode,
             onThemeChanged: onThemeChanged,
@@ -229,6 +234,17 @@ abstract final class AppRoutes {
             existingAppointment: existing,
           ),
         );
+      case notifications:
+        final onOpenSchedule = settings.arguments is VoidCallback
+            ? settings.arguments as VoidCallback
+            : null;
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => NotificationCentreScreen(
+            notificationsService: notificationsService,
+            onOpenSchedule: onOpenSchedule,
+          ),
+        );
       default:
         return MaterialPageRoute<void>(
           settings: settings,
@@ -237,6 +253,7 @@ abstract final class AppRoutes {
             checklistService: checklistService,
             favoritesService: favoritesService,
             appointmentsService: appointmentsService,
+            notificationsService: notificationsService,
             authService: authService,
             isDarkMode: isDarkMode,
             onThemeChanged: onThemeChanged,
