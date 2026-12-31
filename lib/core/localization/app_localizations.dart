@@ -566,4 +566,75 @@ class AppStrings {
       );
   String get packageId => _t('Package ID', 'தொகுப்பு ID');
   String get change => _t('Change', 'மாற்று');
+
+  // ── Accessibility & Easy Navigation ──
+  String get accessibilityTitle =>
+      _t('Accessibility & Display', 'அணுகல்தன்மை & காட்சி');
+  String get accessibilityShort => _t('Accessibility', 'அணுகல்தன்மை');
+  String get accessibilitySub => _t(
+        'Font size, bold text, large buttons & easy navigation',
+        'எழுத்து அளவு, தடித்த எழுத்து, பெரிய பொத்தான்கள் & எளிய வழிசெலுத்தல்',
+      );
+  String get livePreview => _t('Live Preview', 'நேரடி முன்னோட்டம்');
+  String get previewHeadline => _t(
+        'Readable Visit Note Heading',
+        'தெளிவான பயணக் குறிப்பு தலைப்பு',
+      );
+  String get previewBody => _t(
+        'Carry your original Aadhaar card, address proof, and appointment slip before visiting the counter.',
+        'அலுவலகத்திற்குச் செல்லும் முன் அசல் ஆதார் அட்டை, முகவரிச் சான்று மற்றும் சந்திப்புச் சீட்டைக் கொண்டு செல்லுங்கள்.',
+      );
+  String get sampleButton => _t('Sample Large Button', 'மாதிரி பெரிய பொத்தான்');
+  String get fontSize => _t('Font Size', 'எழுத்து அளவு');
+  String get fontSizeSub => _t(
+        'Adjust text size across every screen',
+        'அனைத்து திரைகளிலும் எழுத்து அளவை மாற்றுங்கள்',
+      );
+  String get sizeSmall => _t('Small', 'சிறியது');
+  String get sizeNormal => _t('Normal', 'இயல்பு');
+  String get sizeLarge => _t('Large', 'பெரியது');
+  String get sizeExtraLarge => _t('Extra Large', 'மிகப் பெரியது');
+  String get readability => _t('Readable Text', 'படிக்க எளிதான எழுத்து');
+  String get boldTextTitle => _t('Bold & Clear Text', 'தடித்த & தெளிவான எழுத்து');
+  String get boldTextSub => _t(
+        'Increase font weight for effortless reading',
+        'எளிதாகப் படிக்க எழுத்துத் தடிமனை அதிகரிக்கவும்',
+      );
+  String get highContrastTitle =>
+      _t('High Contrast Mode', 'உயர் மாறுபாடு பயன்முறை');
+  String get highContrastSub => _t(
+        'Stronger text contrast and sharper card borders',
+        'வலுவான எழுத்து மாறுபாடு & தெளிவான விளிம்புகள்',
+      );
+  String get controlsAndIcons =>
+      _t('Buttons & Icons', 'பொத்தான்கள் & சின்னங்கள்');
+  String get largeButtonsTitle =>
+      _t('Large Buttons & Icons', 'பெரிய பொத்தான்கள் & சின்னங்கள்');
+  String get largeButtonsSub => _t(
+        'Bigger touch targets and taller navigation bar',
+        'பெரிய தொடு பொத்தான்கள் & உயரமான மெனு பட்டை',
+      );
+  String get easyNavigation => _t('Easy Navigation', 'எளிய வழிசெலுத்தல்');
+  String get easyNavigationSub => _t(
+        'Jump straight to any section with large buttons',
+        'பெரிய பொத்தான்கள் மூலம் நேரடியாக எந்தப் பகுதிக்கும் செல்லுங்கள்',
+      );
+  String get resetDefaults =>
+      _t('Reset to Defaults', 'இயல்புநிலைக்கு மீட்டமை');
+  String get accessibilityResetDone => _t(
+        'Accessibility settings reset to default.',
+        'அணுகல்தன்மை அமைப்புகள் இயல்புநிலைக்கு மீட்டமைக்கப்பட்டன.',
+      );
+  String sizePresetLabel(String keyName) {
+    switch (keyName) {
+      case 'small':
+        return sizeSmall;
+      case 'large':
+        return sizeLarge;
+      case 'xlarge':
+        return sizeExtraLarge;
+      default:
+        return sizeNormal;
+    }
+  }
 }

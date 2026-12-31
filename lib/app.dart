@@ -4,6 +4,7 @@ import 'core/constants/app_constants.dart';
 import 'core/localization/app_localizations.dart';
 import 'core/theme/app_theme.dart';
 import 'routes/app_routes.dart';
+import 'services/accessibility_service.dart';
 import 'services/appointments_service.dart';
 import 'services/auth_service.dart';
 import 'services/document_checklist_service.dart';
@@ -27,12 +28,14 @@ class _VisitNotesAppState extends State<VisitNotesApp> {
   final AppointmentsService _appointmentsService = AppointmentsService();
   final NotificationsService _notificationsService = NotificationsService();
   final LocalizationService _localizationService = LocalizationService();
+  final AccessibilityService _accessibilityService = AccessibilityService();
   final AuthService _authService = AuthService();
   bool _isDarkMode = false;
 
   @override
   void initState() {
     super.initState();
+    _accessibilityService.load();
     _localizationService.load();
     _notesService.load();
     _checklistService.load();
@@ -43,6 +46,7 @@ class _VisitNotesAppState extends State<VisitNotesApp> {
 
   @override
   void dispose() {
+    _accessibilityService.dispose();
     _localizationService.dispose();
     _notesService.dispose();
     _guideProgressService.dispose();
@@ -60,26 +64,54 @@ class _VisitNotesAppState extends State<VisitNotesApp> {
 
   @override
   Widget build(BuildContext context) {
-    return LanguageScope(
-      service: _localizationService,
-      child: MaterialApp(
-        title: AppConstants.appName,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        themeMode: _isDarkMode ? ThemeMode.dark : ThemeMode.light,
-        initialRoute: AppRoutes.home,
-        onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(
-          settings,
-          notesService: _notesService,
-          guideProgress: _guideProgressService,
-          checklistService: _checklistService,
-          favoritesService: _favoritesService,
-          appointmentsService: _appointmentsService,
-          notificationsService: _notificationsService,
-          authService: _authService,
-          isDarkMode: _isDarkMode,
-          onThemeChanged: _handleThemeChanged,
+    return AccessibilityScope(
+      service: _accessibilityService,
+      child: LanguageScope(
+        service: _localizationService,
+        child: ListenableBuilder(
+          listenable: _accessibilityService,
+          builder: (context, _) {
+            final a11y = _accessibilityService;
+            return MaterialApp(
+              title: AppConstants.appName,
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.buildLight(
+                largeButtons: a11y.largeButtons,
+                boldText: a11y.boldText,
+                highContrast: a11y.highContrast,
+              ),
+              darkTheme: AppTheme.buildDark(
+                largeButtons: a11y.largeButtons,
+                boldText: a11y.boldText,
+                highContrast: a11y.highContrast,
+              ),
+              themeMode: _isDarkMode ? ThemeMode.dark : ThemeMode.light,
+              builder: (context, child) {
+                final media = MediaQuery.of(context);
+                return MediaQuery(
+                  data: media.copyWith(
+                    textScaler: TextScaler.linear(a11y.textScale),
+                    boldText: a11y.boldText || media.boldText,
+                  ),
+                  child: child ?? const SizedBox.shrink(),
+                );
+              },
+              initialRoute: AppRoutes.home,
+              onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(
+                settings,
+                notesService: _notesService,
+                guideProgress: _guideProgressService,
+                checklistService: _checklistService,
+                favoritesService: _favoritesService,
+                appointmentsService: _appointmentsService,
+                notificationsService: _notificationsService,
+                accessibilityService: _accessibilityService,
+                authService: _authService,
+                isDarkMode: _isDarkMode,
+                onThemeChanged: _handleThemeChanged,
+              ),
+            );
+          },
         ),
       ),
     );

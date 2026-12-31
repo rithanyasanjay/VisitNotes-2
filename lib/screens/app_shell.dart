@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/localization/app_localizations.dart';
 import '../core/theme/app_colors.dart';
 import '../routes/app_routes.dart';
+import '../services/accessibility_service.dart';
 import '../services/appointments_service.dart';
 import '../services/auth_service.dart';
 import '../services/document_checklist_service.dart';
@@ -58,6 +59,7 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final largeButtons = context.accessibility.largeButtons;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final screens = <Widget>[
       HomeScreen(
@@ -109,7 +111,7 @@ class _AppShellState extends State<AppShell> {
                   _selectedIndex == 2
                       ? Icons.event_available_rounded
                       : Icons.add_rounded,
-                  size: 22,
+                  size: largeButtons ? 26 : 22,
                 ),
                 label: Text(_selectedIndex == 2 ? l10n.newVisit : l10n.newNote),
               ),

@@ -4,6 +4,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../routes/app_routes.dart';
+import '../../services/accessibility_service.dart';
 import '../../services/auth_service.dart';
 import '../../services/document_checklist_service.dart';
 import '../../services/favorites_service.dart';
@@ -45,6 +46,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final appLang = context.lang.language;
+    final a11y = context.accessibility;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
@@ -243,7 +245,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       Icons.login_rounded,
                                       size: 18,
                                     ),
-                                    label: const Text('Sign In'),
+                                    label: Text(l10n.signIn),
                                   ),
                                 ),
                                 const SizedBox(width: 10),
@@ -255,7 +257,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       Icons.person_add_alt_1_rounded,
                                       size: 18,
                                     ),
-                                    label: const Text('Register'),
+                                    label: Text(l10n.register),
                                   ),
                                 ),
                               ],
@@ -297,6 +299,50 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   borderRadius: BorderRadius.circular(AppRadii.lg),
                   child: Column(
                     children: [
+                      ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: 6,
+                        ),
+                        onTap: () => Navigator.of(context)
+                            .pushNamed(AppRoutes.accessibility),
+                        leading: _IconBadge(
+                          icon: Icons.accessibility_new_rounded,
+                          color: isDark
+                              ? AppColors.tealBright
+                              : AppColors.navyPrimary,
+                          isDark: isDark,
+                        ),
+                        title: Text(
+                          l10n.accessibilityTitle,
+                          style: textTheme.titleSmall,
+                        ),
+                        subtitle: Text(
+                          l10n.accessibilitySub,
+                          style: textTheme.bodySmall,
+                        ),
+                        trailing: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? AppColors.darkSurfaceHigh
+                                : AppColors.tealSoft,
+                            borderRadius: BorderRadius.circular(AppRadii.pill),
+                          ),
+                          child: Text(
+                            '${a11y.textScalePercent}%',
+                            style: textTheme.labelSmall?.copyWith(
+                              color: isDark
+                                  ? AppColors.tealBright
+                                  : AppColors.tealDark,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const Divider(),
                       ListTile(
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.md,

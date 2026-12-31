@@ -21,6 +21,8 @@ import '../screens/services/document_checklist_screen.dart';
 import '../screens/services/saved_services_screen.dart';
 import '../screens/services/search_services_screen.dart';
 import '../screens/services/service_detail_screen.dart';
+import '../screens/settings/accessibility_settings_screen.dart';
+import '../services/accessibility_service.dart';
 import '../services/appointments_service.dart';
 import '../services/auth_service.dart';
 import '../services/document_checklist_service.dart';
@@ -58,6 +60,7 @@ abstract final class AppRoutes {
   static const String profile = '/profile';
   static const String appointmentForm = '/appointment-form';
   static const String notifications = '/notifications';
+  static const String accessibility = '/accessibility';
 
   static Route<dynamic> onGenerateRoute(
     RouteSettings settings, {
@@ -67,6 +70,7 @@ abstract final class AppRoutes {
     required FavoritesService favoritesService,
     required AppointmentsService appointmentsService,
     required NotificationsService notificationsService,
+    required AccessibilityService accessibilityService,
     required AuthService authService,
     required bool isDarkMode,
     required ValueChanged<bool> onThemeChanged,
@@ -243,6 +247,13 @@ abstract final class AppRoutes {
           builder: (_) => NotificationCentreScreen(
             notificationsService: notificationsService,
             onOpenSchedule: onOpenSchedule,
+          ),
+        );
+      case accessibility:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => AccessibilitySettingsScreen(
+            accessibilityService: accessibilityService,
           ),
         );
       default:

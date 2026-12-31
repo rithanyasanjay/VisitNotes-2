@@ -560,4 +560,56 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Settings'), findsAtLeastNWidgets(2));
   });
+
+  testWidgets(
+      'Accessibility settings support font scaling, bold text, large buttons & reset',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const VisitNotesApp());
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Accessibility & Display'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Accessibility & Display'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Live Preview'), findsOneWidget);
+    expect(find.text('100%'), findsOneWidget);
+    expect(find.text('Font Size'), findsOneWidget);
+
+    await tester.tap(find.text('Large (115%)'));
+    await tester.pumpAndSettle();
+    expect(find.text('115%'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Bold & Clear Text'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Bold & Clear Text'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Large Buttons & Icons'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Large Buttons & Icons'), findsOneWidget);
+    await tester.tap(find.text('Large Buttons & Icons'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Reset'), findsOneWidget);
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('100%'),
+      -250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('100%'), findsOneWidget);
+  });
 }
